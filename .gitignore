@@ -1,0 +1,37 @@
+# .NET build and test output
+bin/
+obj/
+artifacts/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+*.binlog
+*.nupkg
+*.snupkg
+
+# IDE and Windows local files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.rsuser
+.idea/
+Thumbs.db
+Desktop.ini
+
+# GeoQSO profiles created inside the workspace
+logbook.db
+logbook.db-*
+preferences.json
+WebView2/
+*.WebView2/
+geoqso-*.log
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
+
+# Local project planning
+/PLAN.md
