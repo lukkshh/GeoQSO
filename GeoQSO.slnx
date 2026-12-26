@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="GeoQSO.App/GeoQSO.App.csproj" />
+  <Project Path="GeoQSO.Core/GeoQSO.Core.csproj" />
+  <Project Path="GeoQSO.Infrastructure/GeoQSO.Infrastructure.csproj" />
+  <Project Path="GeoQSO.Tests/GeoQSO.Tests.csproj" />
+</Solution>
