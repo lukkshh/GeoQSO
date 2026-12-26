@@ -1,0 +1,398 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Threading;
+using GeoQSO.Core;
+using GeoQSO.Infrastructure;
+using Microsoft.Web.WebView2.Core;
+using Serilog;
+
+namespace GeoQSO.App;
+
+public partial class WorldMapView : System.Windows.Controls.UserControl, IDisposable
+{
+    private const string Host = "geoqso-map.example";
+    private const string PageAddress = "https://" + Host + "/index.html";
+    private const int BatchSize = 450;
+    private static readonly string[] LabelKeys =
+    [
+        "WorldMap", "MyStation", "Country", "OperatorName", "Qth", "Dxcc", "CqZone", "ItuZone",
+        "Grid", "Transceiver", "Antenna", "MapCoordinates", "LocationSource", "MapAccuracy",
+        "PathDistance", "MilesSymbol", "KilometersSymbol", "BearingShort", "Frequency", "Edit",
+        "StationLocation", "MapPickHelp", "Unknown", "CountryApproximation", "GridLocator",
+        "OnlineDirectory", "Manual", "Unspecified", "EntityLevel", "GridCell", "ReportedCoordinates",
+        "Previous", "Next", "MapSameLocation", "Direction0", "Direction1", "Direction2", "Direction3", "Direction4", "Direction5", "Direction6", "Direction7"
+    ];
+
+    private readonly LogbookViewModel model;
+    private readonly DispatcherTimer update;
+    private readonly DispatcherTimer viewportSave;
+    private Dictionary<long, Qso> available = [];
+    private CancellationTokenSource? history;
+    private (ContactFilter Filter, int Revision, bool Show)? historyKey;
+    private (GeoPoint Center, double Zoom)? viewport;
+    private bool initializing;
+    private bool ready;
+    private bool disposed;
+    private bool failed;
+    private bool configurationDirty = true;
+    private bool stateDirty = true;
+    private bool visible;
+    private int revision;
+    private int version;
+    private int mappedCount;
+    private int mapFeatures;
+    private bool renderedDark;
+    private bool tilesUnavailable;
+
+    public WorldMapView(LogbookViewModel model)
+    {
+        this.model = model;
+        InitializeComponent();
+        DataContext = model;
+        update = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(110) };
+        update.Tick += (_, _) => { update.Stop(); Render(); };
+        viewportSave = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(850) };
+        viewportSave.Tick += (_, _) => SaveViewport();
+        model.PropertyChanged += ModelChanged;
+        model.MapConfigurationChanged += ConfigurationChanged;
+        GeoTheme.Changed += ConfigurationChanged;
+        Loaded += async (_, _) =>
+        {
+            if (visible && !ready) await InitializeBrowserAsync();
+            if (ready) Send(new { kind = "command", action = "resize" });
+        };
+        ShowStatus();
+    }
+
+    public async Task SetVisibleAsync(bool value)
+    {
+        visible = value;
+        if (value && IsLoaded && !ready) await InitializeBrowserAsync();
+        if (!value) SaveViewport();
+        if (ready && value)
+        {
+            await Dispatcher.Yield(DispatcherPriority.Loaded);
+            Send(new { kind = "command", action = "resize" });
+            Schedule();
+        }
+    }
+
+    private async Task InitializeBrowserAsync()
+    {
+        if (initializing || disposed || failed || Browser.CoreWebView2 is not null) return;
+        initializing = true;
+        try
+        {
+            var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: model.WebProfileFolder);
+            if (disposed) return;
+            await Browser.EnsureCoreWebView2Async(environment);
+            if (disposed) return;
+            var core = Browser.CoreWebView2 ?? throw new InvalidOperationException("WebView2 core unavailable.");
+            var assets = Path.Combine(AppContext.BaseDirectory, "Map");
+            core.SetVirtualHostNameToFolderMapping(Host, assets, CoreWebView2HostResourceAccessKind.Deny);
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            core.Settings.AreHostObjectsAllowed = false;
+            core.Settings.IsStatusBarEnabled = false;
+            core.Settings.IsZoomControlEnabled = false;
+            core.Settings.UserAgent += " GeoQSO/1.0";
+            core.NavigationStarting += (_, e) => e.Cancel = e.Uri != PageAddress;
+            core.FrameNavigationStarting += (_, e) => e.Cancel = true;
+            core.NewWindowRequested += (_, e) => e.Handled = true;
+            core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
+            core.DownloadStarting += (_, e) => e.Cancel = true;
+            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All,
+                CoreWebView2WebResourceRequestSourceKinds.All);
+            core.WebResourceRequested += FilterRequest;
+            core.WebMessageReceived += Receive;
+            core.NavigationCompleted += (_, e) =>
+            {
+                if (!e.IsSuccess) { failed = true; ready = false; ShowStatus(); }
+            };
+            core.ProcessFailed += (_, _) =>
+            {
+                failed = true;
+                ready = false;
+                ShowStatus();
+            };
+            core.Navigate(PageAddress);
+        }
+        catch (Exception error)
+        {
+            Log.Warning(error, "Cannot initialize the embedded map");
+            failed = true;
+            ShowStatus();
+        }
+        finally { initializing = false; }
+    }
+
+    private void FilterRequest(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
+    {
+        if (Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
+        {
+            if (uri.Host == Host && uri.IsDefaultPort) return;
+            if (e.ResourceContext == CoreWebView2WebResourceContext.Image)
+            {
+                var options = model.MapOptions;
+                if ((options.Layer is "Osm" or "Auto") &&
+                    uri.Host == "tile.openstreetmap.org" && uri.IsDefaultPort) return;
+                if (options.Layer == "Custom" && MapPreferences.IsCustomTileTemplate(options.CustomTileUrl) &&
+                    Uri.TryCreate(options.CustomTileUrl.Replace("{z}", "0").Replace("{x}", "0").Replace("{y}", "0"),
+                        UriKind.Absolute, out var provider) && provider.Authority == uri.Authority) return;
+            }
+        }
+        e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(null, 403, "Forbidden", "");
+    }
+
+    private void Receive(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        if (disposed || e.Source != PageAddress || MapMessage.Parse(e.WebMessageAsJson) is not { } message) return;
+        switch (message.Kind)
+        {
+            case "ready":
+                ready = true;
+                failed = false;
+                configurationDirty = stateDirty = true;
+                historyKey = null;
+                ShowStatus();
+                Schedule();
+                break;
+            case "tilesUnavailable":
+                tilesUnavailable = true;
+                ShowStatus();
+                break;
+            case "tilesAvailable":
+                tilesUnavailable = false;
+                ShowStatus();
+                break;
+            case "appearance":
+                renderedDark = message.Count == 1;
+                ShowStatus();
+                break;
+            case "features":
+                mapFeatures = message.Count ?? 0;
+                ShowStatus();
+                break;
+            case "rendered":
+                mappedCount = message.Count ?? 0;
+                ShowStatus();
+                break;
+            case "viewport" when message.Point is { } point && message.Zoom is { } zoom:
+                if (visible && !model.PickingStation)
+                {
+                    viewport = (point, zoom);
+                    viewportSave.Stop();
+                    viewportSave.Start();
+                }
+                break;
+            case "pick" when visible && model.PickingStation && message.Point is { } chosen:
+                model.UpdateStationPreview(chosen);
+                break;
+            case "select" or "open" when visible && !model.PickingStation && message.Id is { } id:
+                var qso = available.GetValueOrDefault(id);
+                if (qso is null && model.MapSelection?.Id == id) qso = model.MapSelection;
+                if (qso is null && model.Draft.Id == id) qso = model.Draft;
+                if (qso is not null)
+                {
+                    if (message.Kind == "open") model.OpenFromMap(qso);
+                    else model.SelectFromMap(qso);
+                }
+                break;
+            case "link":
+                var url = message.Link == "osm" ? "https://www.openstreetmap.org/copyright" :
+                    "https://www.naturalearthdata.com/about/terms-of-use/";
+                try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+                catch (Exception error) { Log.Warning(error, "Could not open map attribution"); }
+                break;
+        }
+    }
+
+    private void ModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(LogbookViewModel.Recent)) revision++;
+        if (e.PropertyName is nameof(LogbookViewModel.Draft) or nameof(LogbookViewModel.CountryName) or
+            nameof(LogbookViewModel.MapSelection) or nameof(LogbookViewModel.PickerPoint) or
+            nameof(LogbookViewModel.PickingStation) or nameof(LogbookViewModel.MapStation) or
+            nameof(LogbookViewModel.CalculatedBand) or nameof(LogbookViewModel.OperatingMode))
+            stateDirty = true;
+        else if (e.PropertyName is not (nameof(LogbookViewModel.Rows) or nameof(LogbookViewModel.Recent))) return;
+        Schedule();
+    }
+
+    private void ConfigurationChanged()
+    {
+        configurationDirty = stateDirty = true;
+        ShowStatus();
+        Schedule();
+    }
+
+    private void Schedule()
+    {
+        if (!ready || !visible || disposed) return;
+        update.Stop();
+        update.Start();
+    }
+
+
+    private void Render()
+    {
+        if (!ready || !visible || disposed) return;
+        var options = model.WithMapViewport(model.MapOptions);
+        if (configurationDirty)
+        {
+            configurationDirty = false;
+            var labels = LabelKeys.ToDictionary(key => key, Localization.Text);
+            Send(new
+            {
+                kind = "configuration", dark = model.MapIsDark, language = System.Globalization.CultureInfo.CurrentUICulture.Name,
+                labels, options = new
+                {
+                    options.Layer, options.AutoCenter, options.ShowLines, options.Cluster, options.Contacts,
+                    options.Center, options.Zoom, options.CustomTileUrl, options.CustomAttribution, miles = model.MapStation.UseMiles
+                }
+            });
+        }
+        if (stateDirty)
+        {
+            stateDirty = false;
+            var own = MapMarker.FromStation(model.MapStation);
+            var draftOrigin = model.Draft.Id > 0
+                ? GeoPoint.Create(model.Draft.StationLatitude, model.Draft.StationLongitude) : own?.Point;
+            var live = MapMarker.FromContact(model.Draft, draftOrigin, live: model.Draft.Id == 0);
+            if (live is not null) live = live with { Country = model.CountryName };
+            var selected = model.MapSelection is { } contact ? MapMarker.FromContact(contact) : null;
+            var selectedOrigin = GeoPoint.Create(model.MapSelection?.StationLatitude, model.MapSelection?.StationLongitude);
+            Send(new { kind = "picker", active = model.PickingStation, point = model.PickerPoint });
+            Send(new
+            {
+                kind = "state", own, live, selected, selectedOrigin, allowFit = !model.PickingStation,
+                paths = new { live = GreatCircle.Trace(draftOrigin, live?.Point),
+                    selected = GreatCircle.Trace(selectedOrigin, selected?.Point) }
+            });
+        }
+        var empty = new ContactFilter("", "", "", "", null, null);
+        var show = !model.PickingStation && options.Contacts is "All" or "Filtered";
+        var filter = options.Contacts == "Filtered" && options.SyncSearch ? model.MapFilter : empty;
+        var key = (filter, revision, show);
+        if (historyKey != key)
+        {
+            historyKey = key;
+            _ = RefreshHistoryAsync(filter, show);
+        }
+    }
+
+    private async Task RefreshHistoryAsync(ContactFilter filter, bool show)
+    {
+        history?.Cancel();
+        var request = history = new CancellationTokenSource();
+        var batchVersion = ++version;
+        available = [];
+        mappedCount = 0;
+        Send(new { kind = "reset", version = batchVersion });
+        ShowStatus();
+        try
+        {
+            if (!show) return;
+            var snapshot = await Task.Run(async () =>
+            {
+                var contacts = await model.QueryMapAsync(filter, request.Token);
+                request.Token.ThrowIfCancellationRequested();
+                return (contacts.ToDictionary(q => q.Id),
+                    contacts.Select(q => MapMarker.FromContact(q)).OfType<MapMarker>().ToArray());
+            }, request.Token);
+            if (request.IsCancellationRequested || disposed) return;
+            available = snapshot.Item1;
+            var markers = snapshot.Item2;
+            for (var start = 0; start < markers.Length; start += BatchSize)
+            {
+                if (request.IsCancellationRequested || disposed) return;
+                Send(new
+                {
+                    kind = "markers", version = batchVersion,
+                    markers = markers.Skip(start).Take(BatchSize).ToArray(), last = start + BatchSize >= markers.Length
+                });
+                await Dispatcher.Yield(DispatcherPriority.Background);
+            }
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { }
+        catch (Exception error) { Log.Warning(error, "Could not load mapped QSO snapshots"); }
+        finally
+        {
+            if (history == request) history = null;
+            request.Dispose();
+        }
+    }
+
+    public void FlushViewport() => SaveViewport();
+
+    private void SaveViewport()
+    {
+        viewportSave.Stop();
+        if (viewport is { } last)
+        {
+            viewport = null;
+            model.RememberMapViewport(last.Center, last.Zoom);
+        }
+    }
+
+    private void ShowStatus()
+    {
+        MapStatus.Text = Localization.Text(failed ? "MapRuntimeUnavailable" : !ready ? "MapLoading" :
+            tilesUnavailable ? "MapTilesUnavailable" : model.NoMapStation ? "MapStationMissing" : "MapReady");
+        var present = new List<string> { Localization.Text(renderedDark ? "Dark" : "Light") };
+        if ((mapFeatures & 1) != 0) present.Add(Localization.Text("MyStation"));
+        if ((mapFeatures & 2) != 0) present.Add(Localization.Text("MapCurrent"));
+        if ((mapFeatures & 4) != 0) present.Add(Localization.Text("MapSelected"));
+        if ((mapFeatures & 8) != 0) present.Add(Localization.Text("MapPaths"));
+        System.Windows.Automation.AutomationProperties.SetHelpText(MapStatus, string.Join(" · ", present));
+        MappedCount.Text = ready ? $"{Localization.Text("MapMappedCount")} {mappedCount:N0}" : "";
+        MapRetry.Visibility = failed || tilesUnavailable ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void MapAction(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button { Tag: string action })
+            Send(new { kind = "command", action });
+    }
+
+    private async void Retry(object sender, RoutedEventArgs e)
+    {
+        if (Browser.CoreWebView2 is not null)
+        {
+            if (failed) { failed = false; Browser.CoreWebView2.Reload(); }
+            else Send(new { kind = "command", action = "retry" });
+        }
+        else
+        {
+            failed = false;
+            await InitializeBrowserAsync();
+        }
+    }
+
+    private void Send<T>(T payload)
+    {
+        if (!ready || disposed || Browser.CoreWebView2 is not { Source: PageAddress } core) return;
+        try { core.PostWebMessageAsJson(JsonSerializer.Serialize(payload, MapMessage.JsonOptions)); }
+        catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            Log.Warning(error, "Embedded map could not receive an update");
+        }
+    }
+
+    public void Dispose()
+    {
+        if (disposed) return;
+        SaveViewport();
+        disposed = true;
+        update.Stop();
+        history?.Cancel();
+        model.PropertyChanged -= ModelChanged;
+        model.MapConfigurationChanged -= ConfigurationChanged;
+        GeoTheme.Changed -= ConfigurationChanged;
+        Browser.Dispose();
+    }
+}

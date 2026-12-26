@@ -1,0 +1,5 @@
+Natural Earth 1:110m land vector data, release 5.1.2.
+Made with Natural Earth. Free vector and raster map data at naturalearthdata.com.
+This Natural Earth dataset is in the public domain.
+Source: https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson
+Terms: https://www.naturalearthdata.com/about/terms-of-use/

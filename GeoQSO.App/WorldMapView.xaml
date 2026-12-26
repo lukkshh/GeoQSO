@@ -1,0 +1,49 @@
+<UserControl x:Class="GeoQSO.App.WorldMapView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:wv="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+ <UserControl.Resources><BooleanToVisibilityConverter x:Key="VisibleWhenTrue"/></UserControl.Resources>
+ <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+  <DockPanel>
+   <WrapPanel DockPanel.Dock="Top" Margin="5">
+    <Button AutomationProperties.Name="{DynamicResource MapZoomIn}" ToolTip="{DynamicResource MapZoomIn}" Content="+" Tag="plus" Click="MapAction" Margin="0,0,4,2"/>
+    <Button AutomationProperties.Name="{DynamicResource MapZoomOut}" ToolTip="{DynamicResource MapZoomOut}" Content="−" Tag="minus" Click="MapAction" Margin="0,0,4,2"/>
+    <Button Content="↔" ToolTip="{DynamicResource MapFitPair}" AutomationProperties.Name="{DynamicResource MapFitPair}" Tag="fitPair" Click="MapAction" Margin="0,0,4,2"/>
+    <Button Content="⌖" ToolTip="{DynamicResource MapCenter}" AutomationProperties.Name="{DynamicResource MapCenter}" Tag="center" Click="MapAction" Margin="0,0,4,2"/>
+    <Button Content="⊞" ToolTip="{DynamicResource MapFitVisible}" AutomationProperties.Name="{DynamicResource MapFitVisible}" Tag="fitVisible" Click="MapAction" Margin="0,0,4,2"/>
+    <Button Content="⤢" ToolTip="{DynamicResource MapFullScreen}" AutomationProperties.Name="{DynamicResource MapFullScreen}" Command="{Binding ToggleFullMapCommand}" Margin="0,0,4,2"/>
+    <Button Content="×" ToolTip="{DynamicResource MapClearSelection}" AutomationProperties.Name="{DynamicResource MapClearSelection}" Command="{Binding ClearMapSelectionCommand}" Margin="0,0,4,2"/>
+    <ComboBox x:Name="MapLayerPicker" SelectedValuePath="Tag" SelectedValue="{Binding MapLayer}" Width="154" Margin="0,0,5,3"
+       AutomationProperties.Name="{DynamicResource MapLayer}">
+     <ComboBoxItem Tag="Auto" Content="{DynamicResource MapAutoLayer}"/>
+     <ComboBoxItem Tag="Osm" Content="{DynamicResource MapStreetLayer}"/>
+     <ComboBoxItem Tag="Outline" Content="{DynamicResource MapOutline}"/>
+     <ComboBoxItem Tag="Custom" Content="{DynamicResource MapCustomLayer}"/>
+    </ComboBox>
+   </WrapPanel>
+   <Expander DockPanel.Dock="Top" Header="{DynamicResource MapOptionsLabel}" Margin="5,0,5,3">
+    <WrapPanel Margin="0,5,0,0">
+    <ComboBox x:Name="MapContactPicker" SelectedValuePath="Tag" SelectedValue="{Binding MapContacts}" Width="154" Margin="0,0,5,3"
+       AutomationProperties.Name="{DynamicResource MapContacts}">
+     <ComboBoxItem Tag="Filtered" Content="{DynamicResource MapFiltered}"/>
+     <ComboBoxItem Tag="All" Content="{DynamicResource MapAll}"/>
+     <ComboBoxItem Tag="Current" Content="{DynamicResource MapCurrent}"/>
+     <ComboBoxItem Tag="Selected" Content="{DynamicResource MapSelected}"/>
+    </ComboBox>
+    <CheckBox Content="{DynamicResource MapAutoCenter}" IsChecked="{Binding MapAutoCenter}" Margin="0,0,6,3"/>
+    <CheckBox Content="{DynamicResource MapPaths}" IsChecked="{Binding MapShowLines}" Margin="0,0,6,3"/>
+    <CheckBox Content="{DynamicResource MapClustering}" IsChecked="{Binding MapCluster}" Margin="0,0,6,3"/>
+    <CheckBox Content="{DynamicResource MapSync}" IsChecked="{Binding MapSyncSearch}" Margin="0,0,6,3"/>
+    </WrapPanel>
+   </Expander>
+   <WrapPanel DockPanel.Dock="Bottom" Margin="6,4">
+    <TextBlock x:Name="MapStatus" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,8,0"/>
+    <TextBlock x:Name="MappedCount" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,8,0"/>
+    <Button x:Name="MapRetry" Content="{DynamicResource MapRetry}" Click="Retry" Visibility="Collapsed" Margin="0,0,8,0"/>
+    <Button Content="{DynamicResource MyStation}" Command="{Binding OpenStationSettingsCommand}"
+       Visibility="{Binding NoMapStation, Converter={StaticResource VisibleWhenTrue}}"/>
+   </WrapPanel>
+   <wv:WebView2CompositionControl x:Name="Browser" MinWidth="16" MinHeight="16" AutomationProperties.Name="{DynamicResource WorldMap}" />
+  </DockPanel>
+ </Border>
+</UserControl>

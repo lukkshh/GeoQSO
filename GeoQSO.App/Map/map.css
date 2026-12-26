@@ -1,0 +1,22 @@
+html,body,#map{height:100%;width:100%;margin:0}
+body{--water:#e4e8e9;--land:#f1f1ed;--shore:#a4a5a5;--surface:#fff;--ink:#202020;--muted:#666;--border:#b7b7b7;--halo:#fff;--line:#303030;color:var(--ink);font:13px "Segoe UI",Sylfaen,sans-serif}
+body.dark{color-scheme:dark;--water:#222;--land:#393939;--shore:#747474;--surface:#292929;--ink:#fff;--muted:#c0c0c0;--border:#676767;--halo:#202020;--line:#f3f3f3}
+#map{background:var(--water);font-family:"Segoe UI",Sylfaen,sans-serif}
+.leaflet-control-attribution,.leaflet-control-attribution a,.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-tooltip{background:var(--surface)!important;color:var(--ink)!important}
+.leaflet-popup-content-wrapper,.leaflet-tooltip{border:1px solid var(--border);border-radius:4px;box-shadow:none}
+.leaflet-popup-close-button{color:var(--ink)!important}
+.leaflet-popup-content{margin:10px 18px 10px 12px;line-height:1.45}
+.station{display:grid;place-items:center;width:22px;height:22px;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 1px #262626;background:#343434;color:#fff;border-radius:50%;font-weight:700}
+.station.own{background:#17634c;border-radius:4px}
+.station.live{background:#8a441c}
+.station.approximate{border-style:dashed}
+.station.selected{outline:2px solid var(--line);outline-offset:2px}
+.station.pick{cursor:move}
+.cluster{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--surface);color:var(--ink);border:2px solid var(--border);font-weight:700;box-sizing:border-box}
+.popup-title{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700}
+.popup-title img{width:24px;height:16px;object-fit:contain}
+.popup-row{margin-top:3px;white-space:normal;overflow-wrap:anywhere}
+.popup-row b{color:var(--muted);font-weight:600}
+.popup-button{margin-top:8px;padding:4px 8px;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:3px;cursor:pointer}
+#picker-help{position:absolute;z-index:1000;left:8px;top:8px;max-width:80%;padding:5px 7px;background:var(--surface);border:1px solid var(--border)}
+.picking #map{cursor:crosshair}

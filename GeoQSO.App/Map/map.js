@@ -1,0 +1,331 @@
+"use strict";
+const bridge = window.chrome.webview;
+const post = message => bridge.postMessage(message);
+const map = L.map("map", { zoomControl: false, attributionControl: true, minZoom: 1, maxZoom: 19,
+    zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, worldCopyJump: false });
+map.setView([19, 0], 2);
+map.attributionControl.setPrefix(false);
+const coastlinePane = map.createPane("coastlinePane");
+coastlinePane.style.zIndex = "190";
+coastlinePane.style.pointerEvents = "none";
+let options = {}, labels = {}, language = "ka-GE", dark = false, picking = false;
+let tiles, land, tileLayerKey = "", tileErrorCount = 0, previousViewport = "", firstViewport = true;
+let resizing = false, resizeFrame = 0, stableCenter = map.getCenter();
+let own, live, selected, picker, liveLine, selectedLine;
+let liveData, selectedData, ownData, paths = {}, generation = 0, queued = [], queuedFrame = 0;
+const markers = new Map();
+const locations = new Map();
+const simple = L.layerGroup();
+const clustered = L.markerClusterGroup({
+    animate: false, showCoverageOnHover: false, spiderfyOnMaxZoom: true, removeOutsideVisibleBounds: true,
+    iconCreateFunction: group => L.divIcon({className:"", iconSize:[32,32],
+        html: '<span class="cluster">' + group.getChildCount() + '</span>'})
+});
+let groups = clustered.addTo(map);
+const localAttribution = '<a href="#naturalEarth" data-link="naturalEarth">Natural Earth</a>';
+const osmAttribution = '&copy; <a href="#osm" data-link="osm">OpenStreetMap contributors</a>';
+const point = p => [Math.max(-85,Math.min(85,p.latitude)), p.longitude];
+const wrapPoint = p => ({ latitude:p.lat, longitude:((p.lng + 180) % 360 + 360) % 360 - 180 });
+const text = key => labels[key] || "";
+const styleLand = () => {
+    const style = getComputedStyle(document.body);
+    return {color: style.getPropertyValue("--shore").trim(), fillColor: style.getPropertyValue("--land").trim(),
+        weight: 1, fillOpacity: 1, interactive: false};
+};
+fetch("vendor/land.geojson").then(response => response.json()).then(data => {
+    land = L.layerGroup([-360,0,360].map(offset => L.geoJSON(data, {
+        pane:"coastlinePane", style:styleLand,
+        coordsToLatLng:coords => L.latLng(coords[1],coords[0]+offset)
+    }))).addTo(map);
+}).catch(() => {});
+map.attributionControl.addAttribution(localAttribution);
+document.addEventListener("click", event => {
+    const link = event.target.closest("[data-link]");
+    if (link) { event.preventDefault(); post({kind:"link", link:link.dataset.link}); }
+});
+const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+
+function applyTiles(force = false) {
+    const choice = options.layer === "Auto" ? "Osm" : options.layer;
+    const url = choice === "Osm" ? "https://tile.openstreetmap.org/{z}/{x}/{y}.png" :
+        choice === "Custom" ? options.customTileUrl : "";
+    const key = url + (choice === "Custom" ? options.customAttribution : "");
+    if (!force && tileLayerKey === key) return;
+    tileLayerKey = key;
+    if (tiles) {tiles.remove(); tiles = null;}
+    tileErrorCount = 0;
+    post({kind:"tilesAvailable"});
+    if (!url) return;
+    tiles = L.tileLayer(url, {
+        attribution: choice === "Osm" ? osmAttribution : escapeHtml(options.customAttribution || ""),
+        minZoom: 1, maxZoom: 19, maxNativeZoom: 19, updateWhenIdle: true, keepBuffer: 0,
+        referrerPolicy: "strict-origin-when-cross-origin"
+    });
+    tiles.on("tileerror", () => { if (++tileErrorCount === 1) post({kind:"tilesUnavailable"}); });
+    tiles.on("loading", () => { tileErrorCount = 0; });
+    tiles.on("load", () => { if (tileErrorCount === 0) post({kind:"tilesAvailable"}); });
+    tiles.addTo(map);
+}
+function formatNumber(number, digits = 1) {
+    return new Intl.NumberFormat(language, {maximumFractionDigits:digits}).format(number);
+}
+function icon(kind, approximate = false) {
+    const sign = kind === "own" ? "+" : kind === "pick" ? "+" : kind === "selected" ? "●" : "";
+    return L.divIcon({className:"", iconSize:[22,22], iconAnchor:[11,11], popupAnchor:[0,-11],
+        html:'<span class="station '+ kind + (approximate ? ' approximate' : '') +'">'+sign+'</span>'});
+}
+function popupOptions() {
+    return {autoPan:false,minWidth:205,maxWidth:255,maxHeight:Math.max(70,Math.min(185,map.getSize().y-75))};
+}
+function popup(marker, historic) {
+    const root = document.createElement("div"), title = document.createElement("div");
+    title.className = "popup-title";
+    if (/^[a-z][a-z-]{1,5}$/.test(marker.flag)) {
+        const flag = document.createElement("img");
+        flag.src = "flags/" + marker.flag + ".png"; flag.alt = "";
+        title.append(flag);
+    }
+    title.append(document.createTextNode(marker.callsign || text("MyStation")));
+    root.append(title);
+    const row = (key, value) => {
+        if (value === null || value === undefined || value === "") return;
+        const div = document.createElement("div"), name = document.createElement("b");
+        div.className = "popup-row";
+        name.textContent = text(key) + " · ";
+        div.append(name, document.createTextNode(String(value))); root.append(div);
+    };
+    row("Country", marker.country);
+    row("OperatorName", marker.operator);
+    row("Qth", marker.qth);
+    row("Dxcc", marker.dxcc);
+    row("CqZone", marker.cqZone);
+    row("ItuZone", marker.ituZone);
+    row("Grid", marker.grid);
+    row("Transceiver", marker.transceiver);
+    row("Antenna", marker.antenna);
+    row("MapCoordinates", formatNumber(marker.point.latitude,5) + ", " + formatNumber(marker.point.longitude,5));
+    if (marker.source) row("LocationSource", text(marker.source));
+    if (marker.accuracy) row("MapAccuracy", text(marker.accuracy));
+    if (marker.distance !== null) row("PathDistance",
+        formatNumber(options.miles ? marker.distance / 1.609344 : marker.distance, 0) +" "+text(options.miles ? "MilesSymbol":"KilometersSymbol"));
+    if (marker.bearing !== null) row("BearingShort", Math.round(marker.bearing)%360+"° "+
+        text("Direction"+(Math.floor((marker.bearing+22.5)/45)%8)));
+    if (marker.frequencyMode) row("Frequency", marker.frequencyMode);
+    if (historic && marker.id > 0) {
+        const button = document.createElement("button"); button.type="button"; button.className="popup-button";
+        button.textContent=text("Edit"); button.addEventListener("click",()=>post({kind:"open",id:marker.id}));
+        root.append(button);
+    }
+    return root;
+}
+function near(p, reference) {
+    return [point(p)[0], p.longitude + Math.round((reference - p.longitude)/360)*360];
+}
+function refreshSingles(state) {
+    const changedLive = JSON.stringify(liveData?.point) !== JSON.stringify(state.live?.point) ||
+        JSON.stringify(ownData?.point) !== JSON.stringify(state.own?.point);
+    const changedSelected = selectedData?.id !== state.selected?.id;
+    ownData=state.own; liveData=state.live; selectedData=state.selected;
+    for (const layer of [liveLine,selectedLine]) if (layer) layer.remove();
+    liveLine=selectedLine=null;
+    const reference=ownData?.point.longitude ?? map.getCenter().lng;
+    function updateMarker(layer, data, kind, historical) {
+        if (!data || picking) {
+            if(layer) layer.remove();
+            return null;
+        }
+        const position=near(data.point,reference);
+        const title=data.callsign || text("MyStation");
+        const approximate=data.accuracy==="EntityLevel";
+        if(!layer) {
+            layer=L.marker(position,{
+                icon:icon(kind,approximate), title, alt:title, zIndexOffset:kind==="selected"?900:500
+            }).bindPopup(()=>popup(layer.geoData,layer.geoHistorical),popupOptions()).addTo(map);
+            layer.geoApproximate=approximate;
+        } else {
+            if (!layer.getLatLng().equals(position)) layer.setLatLng(position);
+            if (layer.geoApproximate!==approximate) {
+                layer.geoApproximate=approximate;
+                layer.setIcon(icon(kind,approximate));
+            }
+            const element=layer.getElement();
+            if(element){element.title=title;element.setAttribute("aria-label",title);}
+        }
+        layer.geoData=data;
+        layer.geoHistorical=historical;
+        if(layer.isPopupOpen()) layer.getPopup().update();
+        return layer;
+    }
+    own=updateMarker(own,ownData,"own",false);
+    live=updateMarker(live,options.contacts!=="Selected"?liveData:null,"live",liveData?.id>0);
+    selected=updateMarker(selected,options.contacts!=="Current"?selectedData:null,"selected",true);
+    paths = state.paths || {};
+    if(options.showLines && !picking) {
+        const create = (coordinates, dashArray) => {
+            if (!coordinates || coordinates.length < 2) return null;
+            const shift = Math.round((reference-coordinates[0].longitude)/360)*360;
+            return L.polyline(coordinates.map(p=>[point(p)[0],p.longitude+shift]),{
+                color: dark?"#f3f3f3":"#343434", weight:2.5, opacity:.85, dashArray, interactive:false
+            }).addTo(map);
+        };
+        if(live) liveLine=create(paths.live,liveData.accuracy==="EntityLevel"?"5 5":null);
+        if(selected) selectedLine=create(paths.selected,"7 5");
+    }
+    post({kind:"features",count:(own?1:0)|(live?2:0)|(selected?4:0)|(liveLine||selectedLine?8:0)});
+    if (options.autoCenter && state.allowFit && !picking) {
+        if (changedSelected && selectedData) fit([state.selectedOrigin || ownData?.point,selectedData.point,...(paths.selected||[])]);
+        else if (changedLive && liveData) fit([ownData?.point,liveData.point,...(paths.live||[])]);
+        else if (changedLive && ownData && !liveData) fit([ownData.point]);
+    }
+    if(selected && changedSelected) selected.openPopup();
+}
+function fit(points) {
+    const valid = points.filter(Boolean); if (!valid.length) return;
+    const longitudes=valid.map(p=>((p.longitude%360)+360)%360).sort((a,b)=>a-b);
+    let gap=-1,start=0;
+    for(let i=0;i<longitudes.length;i++){
+        const next=longitudes[(i+1)%longitudes.length]+(i===longitudes.length-1?360:0);
+        if(next-longitudes[i]>gap){gap=next-longitudes[i];start=next%360;}
+    }
+    const base=start>180?start-360:start;
+    const shifted=valid.map(p=>[point(p)[0], base+((p.longitude-start)%360+360)%360]);
+    map.fitBounds(shifted,{padding:[34,34],maxZoom:10,animate:false});
+}
+function clearHist(version) {
+    generation=version; queued=[];
+    if(queuedFrame) cancelAnimationFrame(queuedFrame);
+    queuedFrame=0;
+    markers.clear(); locations.clear(); simple.clearLayers(); clustered.clearLayers();
+}
+function flushHistory() {
+    queuedFrame=0;
+    const message=queued.shift(); if(!message) return;
+    if(message.version===generation) {
+        const layers=[];
+        for (const marker of message.markers) {
+            const key=marker.point.latitude.toFixed(6)+":"+marker.point.longitude.toFixed(6);
+            let group=locations.get(key);
+            if(!group){
+                group={contacts:[]};
+                const first=marker;
+                group.layer=L.marker(point(marker.point),{
+                    icon:icon("historic",marker.accuracy==="EntityLevel"),title:marker.callsign,alt:marker.callsign
+                }).bindPopup(()=>groupPopup(group),popupOptions());
+                group.layer.on("click",()=>{if(group.contacts.length===1)post({kind:"select",id:first.id});});
+                locations.set(key,group);
+                layers.push(group.layer);
+            }
+            group.contacts.push(marker);
+            markers.set(marker.id,{data:marker,layer:group.layer});
+        }
+        if(groups===clustered) clustered.addLayers(layers);
+        else layers.forEach(layer=>simple.addLayer(layer));
+        if(message.last) post({kind:"rendered",count:markers.size});
+    }
+    if(queued.length) queuedFrame=requestAnimationFrame(flushHistory);
+}
+function groupPopup(group) {
+    if(group.contacts.length===1) return popup(group.contacts[0],true);
+    const container=document.createElement("div");
+    const heading=document.createElement("strong");
+    const list=document.createElement("div");
+    const navigation=document.createElement("div");
+    const previous=document.createElement("button"), next=document.createElement("button");
+    previous.type=next.type="button";
+    previous.className=next.className="popup-button";
+    previous.textContent=text("Previous"); next.textContent=text("Next");
+    const pageSize=10;
+    let offset=0;
+    function render(){
+        heading.textContent=text("MapSameLocation")+" · "+formatNumber(group.contacts.length,0);
+        list.replaceChildren();
+        for(const marker of group.contacts.slice(offset,offset+pageSize)){
+            const item=document.createElement("button");
+            item.className="popup-button";
+            item.type="button"; item.textContent=marker.callsign;
+            item.addEventListener("click",()=>post({kind:"select",id:marker.id}));
+            list.append(item,document.createTextNode(" "));
+        }
+        previous.disabled=offset===0;
+        next.disabled=offset+pageSize>=group.contacts.length;
+        navigation.hidden=group.contacts.length<=pageSize;
+    }
+    previous.addEventListener("click",()=>{offset-=pageSize;render();});
+    next.addEventListener("click",()=>{offset+=pageSize;render();});
+    navigation.append(previous,next);
+    container.append(heading,list,navigation);render();
+    return container;
+}
+function setCluster(value) {
+    const next=value?clustered:simple;
+    if(next===groups) return;
+    groups.remove(); groups.clearLayers(); groups=next.addTo(map);
+    const layers=Array.from(locations.values(),group=>group.layer);
+    if(groups===clustered) clustered.addLayers(layers);
+    else layers.forEach(layer=>simple.addLayer(layer));
+}
+function showPicker(active, coord) {
+    picking=active;
+    document.body.classList.toggle("picking",active);
+    const help=document.getElementById("picker-help"); help.hidden=!active; help.textContent=text("MapPickHelp");
+    if(picker){picker.remove();picker=null;}
+    if(active && coord) {
+        picker=L.marker(near(coord,map.getCenter().lng),{icon:icon("pick"),draggable:true,
+            title:text("StationLocation"),alt:text("StationLocation"),zIndexOffset:1000}).addTo(map);
+        picker.on("dragend",()=>post({kind:"pick",...wrapPoint(picker.getLatLng())}));
+    }
+}
+map.on("click", event=>{if(picking) post({kind:"pick",...wrapPoint(event.latlng)});});
+map.on("moveend zoomend",()=>{
+    if (resizing || map.getContainer().clientWidth < 100 || map.getContainer().clientHeight < 70) return;
+    stableCenter=map.getCenter();
+    const c=wrapPoint(stableCenter);
+    const key=JSON.stringify([c.latitude,c.longitude,map.getZoom()]);
+    if(previousViewport!==key){previousViewport=key;post({kind:"viewport",...c,zoom:map.getZoom()});}
+});
+function resizeMap() {
+    if(resizeFrame) cancelAnimationFrame(resizeFrame);
+    resizeFrame=requestAnimationFrame(()=>{
+        const host=map.getContainer();
+        if(host.clientWidth<100 || host.clientHeight<70) return;
+        const zoom=map.getZoom();
+        resizing=true;
+        map.invalidateSize({pan:false,animate:false});
+        map.setView(stableCenter,zoom,{animate:false,reset:true});
+        resizing=false;
+    });
+}
+window.addEventListener("resize",resizeMap);
+bridge.addEventListener("message", ({data:m})=>{
+    switch(m.kind){
+    case "configuration":
+        options=m.options; labels=m.labels; language=m.language; dark=m.dark;
+        document.documentElement.lang=language; document.getElementById("map").setAttribute("aria-label",text("WorldMap"));
+        document.body.classList.toggle("dark",dark);
+        if(land) land.eachLayer(layer=>layer.setStyle(styleLand()));
+        applyTiles(); setCluster(options.cluster);
+        if(firstViewport && options.center){
+            firstViewport=false;map.setView(point(options.center),options.zoom,{animate:false});
+        } else firstViewport=false;
+        requestAnimationFrame(()=>requestAnimationFrame(()=>post({kind:"appearance",count:dark?1:0})));
+        break;
+    case "state": refreshSingles(m); break;
+    case "reset": clearHist(m.version); break;
+    case "markers":
+        if(m.version===generation){queued.push(m);if(!queuedFrame) queuedFrame=requestAnimationFrame(flushHistory);}
+        break;
+    case "picker": showPicker(m.active,m.point);break;
+    case "command":
+        if(m.action==="plus") map.zoomIn();
+        if(m.action==="minus") map.zoomOut();
+        if(m.action==="fitPair") fit([ownData?.point,liveData?.point||selectedData?.point,
+            ...(liveData ? paths.live||[] : paths.selected||[])]);
+        if(m.action==="center" && ownData) map.panTo(near(ownData.point,map.getCenter().lng),{animate:false});
+        if(m.action==="fitVisible") fit([ownData?.point,liveData?.point,selectedData?.point,
+            ...Array.from(markers.values(),marker=>marker.data.point)]);
+        if(m.action==="retry") applyTiles(true);
+        if(m.action==="resize") resizeMap();
+        break;
+    }
+});
+post({kind:"ready"});
