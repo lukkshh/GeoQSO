@@ -355,7 +355,8 @@
       <ComboBox Cursor="Hand" x:Name="LanguageSelector" SelectedValuePath="Tag" SelectedValue="{Binding SelectedLanguage}" Margin="0,0,0,10">
        <ComboBoxItem Tag="ka-GE" Content="ქართული"/><ComboBoxItem Tag="en-US" Content="English"/><ComboBoxItem Tag="ru-RU" Content="Русский"/>
       </ComboBox>
-      <CheckBox Cursor="Hand" Content="{DynamicResource QuickLogging}" IsChecked="{Binding QuickLogging}" Margin="0,0,0,8"/>
+      <CheckBox x:Name="QuickLoggingSetting" Cursor="Hand" Content="{DynamicResource QuickLogging}"
+                ToolTip="{DynamicResource QuickLoggingHint}" IsChecked="{Binding QuickLogging}" Margin="0,0,0,8"/>
       <CheckBox Cursor="Hand" Content="{DynamicResource ShowLocal}" IsChecked="{Binding ShowLocalTime}" Margin="0,0,0,8"/>
       <Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource DigitalReport}" Target="{Binding ElementName=DigitalReportField}"/>
       <TextBox x:Name="DigitalReportField" Text="{Binding DigitalReport, UpdateSourceTrigger=PropertyChanged}" MaxLength="12" Margin="0,0,0,12"/>
@@ -419,9 +420,6 @@
       </WrapPanel>
       <TextBlock Text="{Binding Station.Error}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}"/>
       <ui:Button Cursor="Hand" x:Name="SaveSettings" Style="{StaticResource GeoQsoPrimaryButton}" Content="{DynamicResource Apply}" Command="{Binding ApplyPreferencesCommand}" HorizontalAlignment="Left" Margin="0,8,0,12"/>
-      <TextBlock Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap">
-       <Run Text="{DynamicResource AppVersionLabel}"/><Run Text=" "/><Run Text="{x:Static local:LogbookViewModel.AppVersion}"/>
-      </TextBlock>
      </StackPanel>
     </ScrollViewer>
    </TabItem>
@@ -471,25 +469,6 @@
      </WrapPanel>
      <ContentControl x:Name="WorldMapHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
     </DockPanel>
-   </TabItem>
-   <TabItem Header="{DynamicResource AboutTitle}" Tag="Info24">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-     <StackPanel Margin="24" MaxWidth="680" HorizontalAlignment="Left">
-      <Image Source="{StaticResource GeoQsoLogo}" Width="128" Height="128" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Left"
-             AutomationProperties.Name="GeoQSO"/>
-      <TextBlock Text="GeoQSO" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,4"/>
-      <TextBlock Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,12" TextWrapping="Wrap">
-       <Run Text="{DynamicResource AppVersionLabel}"/><Run Text=" "/><Run Text="{x:Static local:LogbookViewModel.AppVersion}"/>
-      </TextBlock>
-      <TextBlock Text="{DynamicResource AboutDescription}" TextWrapping="Wrap" Margin="0,0,0,12"/>
-      <TextBlock Text="{DynamicResource AboutDeveloper}" TextWrapping="Wrap"/>
-      <TextBlock Text="{DynamicResource AboutOrigin}" TextWrapping="Wrap"/>
-      <TextBlock Text="{DynamicResource AboutLicense}" TextWrapping="Wrap"/>
-      <TextBlock Text="{DynamicResource AboutCopyright}" TextWrapping="Wrap"/>
-      <TextBlock Text="{DynamicResource AboutThirdParty}" FontWeight="SemiBold" Margin="0,18,0,4" TextWrapping="Wrap"/>
-      <TextBlock Text="{DynamicResource AboutThirdPartySummary}" TextWrapping="Wrap"/>
-     </StackPanel>
-    </ScrollViewer>
    </TabItem>
   </TabControl>
  </Grid>

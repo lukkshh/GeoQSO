@@ -1,4 +1,4 @@
-﻿# GeoQSO
+# GeoQSO
 
 GeoQSO is a Windows amateur radio logbook with offline callsign lookup and an interactive world map.
 
@@ -22,8 +22,8 @@ See [third-party notices](THIRD-PARTY-NOTICES.md) for bundled assets and license
 
 ## Official branding
 
-The approved GeoQSO assets live in [GeoQSO.App/Assets/Branding](GeoQSO.App/Assets/Branding). The original PNG is the source master, the 1024-pixel PNG provides the title bar, sidebar and About artwork, and the ten-frame ICO provides the Windows executable and native window icons.
+The approved GeoQSO assets live in [GeoQSO.App/Assets/Branding](GeoQSO.App/Assets/Branding). The original PNG is the source master, the 1024-pixel PNG provides the title bar and sidebar artwork, and the ten-frame ICO provides the Windows executable and native window icons.
 
 Release and Debug builds produce `GeoQSO.exe`. The runtime artwork is embedded. For portable use, distribute the complete publish folder so that the map and third-party notices are included. A framework-dependent publish requires the .NET 10 Desktop Runtime. Add `-r win-x64 --self-contained true` to publish with the .NET runtime included.
 
-Open **About** for the version, credits, MIT license identification and third-party license information. About is available in Georgian, English and Russian.
+GeoQSO is licensed under the [MIT License](LICENSE). Copyright (c) 2026 Luka Shvelidze.

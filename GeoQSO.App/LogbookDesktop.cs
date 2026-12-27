@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -8,10 +7,6 @@ namespace GeoQSO.App;
 
 public partial class LogbookViewModel
 {
-    public static string AppVersion { get; } = typeof(LogbookViewModel).Assembly
-        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
-        ?? typeof(LogbookViewModel).Assembly.GetName().Version?.ToString() ?? "";
-
     private bool narrowSidebar;
     private bool explicitlyExpanded;
     [ObservableProperty] private bool sidebarCollapsed;

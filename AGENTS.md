@@ -50,3 +50,8 @@
 - Keep the approved artwork in `GeoQSO.App/Assets/Branding`. Preserve all three supplied files byte for byte, including their transparency.
 - Use `GeoQSO-1024.png` for in-app branding and `GeoQSO.ico` for the executable and native window icon. Embed both through relative project paths and WPF resources. Keep `GeoQSO-Original.png` as source artwork.
 - Use the same artwork in both neutral themes. Verify shell icons and both sidebar states when changing branding or packaging.
+
+## Operational UI
+
+- Keep the sidebar focused on the operational tabs. Add About in Phase 8 before public release. Keep copyright and licensing in the repository.
+- Keep the Quick Logging tooltip aligned with the saved-draft workflow and localize it in Georgian, English and Russian.

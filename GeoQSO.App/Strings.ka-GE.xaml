@@ -1,5 +1,4 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=System.Runtime">
-  <s:String x:Key="AppVersionLabel">აპლიკაციის ვერსია</s:String>
   <s:String x:Key="Dashboard">მთავარი</s:String>
   <s:String x:Key="NewQso">ახალი კავშირი</s:String>
   <s:String x:Key="Logbook">კავშირების ჟურნალი</s:String>
@@ -48,7 +47,8 @@
   <s:String x:Key="Comments">შენიშვნები</s:String>
   <s:String x:Key="Settings">პარამეტრები</s:String>
   <s:String x:Key="Language">ენა</s:String>
-  <s:String x:Key="QuickLogging">სწრაფი რეგისტრაცია</s:String>
+  <s:String x:Key="QuickLogging">კავშირის სწრაფი ჩაწერა</s:String>
+  <s:String x:Key="QuickLoggingHint">შენახვის შემდეგ მზადდება ახალი ჩანაწერი და კურსორი გადადის სახმობი ნიშნის ველში. დროის ათვლა იწყება სახმობი ნიშნის შეყვანისას.</s:String>
   <s:String x:Key="ShowLocal">კავშირის დროის ჩვენება ადგილობრივი დროით</s:String>
   <s:String x:Key="DigitalReport">ნაგულისხმევი რაპორტი სხვა ციფრული რეჟიმებისთვის</s:String>
   <s:String x:Key="Apply">პარამეტრების შენახვა</s:String>
@@ -180,12 +180,4 @@
   <s:String x:Key="Filters">ფილტრები</s:String>
   <s:String x:Key="PowerInvalid">შეიყვანეთ სიმძლავრე 0-დან 1 000 000 ვტ-მდე.</s:String>
   <s:String x:Key="EditorPane">კავშირის რედაქტორი</s:String>
-  <s:String x:Key="AboutTitle">პროგრამის შესახებ</s:String>
-  <s:String x:Key="AboutDescription">თავისუფალი და ღია კოდის პროგრამა სამოყვარულო რადიოკავშირების აღრიცხვისა და სადგურის მართვისთვის.</s:String>
-  <s:String x:Key="AboutDeveloper">დეველოპერი: ლუკა შველიძე</s:String>
-  <s:String x:Key="AboutOrigin">შექმნილია საქართველოში.</s:String>
-  <s:String x:Key="AboutLicense">ლიცენზია: MIT</s:String>
-  <s:String x:Key="AboutCopyright">საავტორო უფლება (c) 2026 ლუკა შველიძე.</s:String>
-  <s:String x:Key="AboutThirdParty">მესამე მხარის ლიცენზიები</s:String>
-  <s:String x:Key="AboutThirdPartySummary">Leaflet (BSD 2-Clause), Leaflet.markercluster (MIT), Natural Earth და სახელმწიფო დროშების დიზაინი (საზოგადოებრივი საკუთრება). Big CTY-ის, Unicode CLDR-ის, რუკის მომწოდებლების, WebView2-ისა და ლიცენზიების შესახებ იხილეთ თანდართული THIRD-PARTY-NOTICES.md.</s:String>
 </ResourceDictionary>
