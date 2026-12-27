@@ -182,4 +182,21 @@
   <s:String x:Key="Filters">Фильтры</s:String>
   <s:String x:Key="PowerInvalid">Укажите мощность от 0 до 1 000 000 Вт.</s:String>
   <s:String x:Key="EditorPane">Редактор связи</s:String>
+  <s:String x:Key="Close">Закрыть</s:String>
+  <s:String x:Key="MaximizeWindow">Развернуть</s:String>
+  <s:String x:Key="MinimizeWindow">Свернуть</s:String>
+  <s:String x:Key="RestoreWindow">Восстановить размер</s:String>
+  <s:String x:Key="DialogDeleteTitle">Удаление QSO</s:String>
+  <s:String x:Key="DialogDeleteAction">Удалить</s:String>
+  <s:String x:Key="DialogDiscardTitle">Несохранённые изменения</s:String>
+  <s:String x:Key="DialogDiscardAction">Отбросить</s:String>
+  <s:String x:Key="DialogErrorTitle">Ошибка GeoQSO</s:String>
+  <s:String x:Key="LanguageSaveFailed">Язык изменён для текущего сеанса. Сохранить настройку не удалось.</s:String>
+  <s:String x:Key="OpenCalendar">Открыть календарь</s:String>
+  <s:String x:Key="SelectDate">Выберите дату</s:String>
+  <s:String x:Key="InvalidFilterDate">Введите допустимую дату фильтра.</s:String>
+  <s:String x:Key="SaveAndExit">Сохранить и выйти</s:String>
+  <s:String x:Key="ExitWithoutSaving">Выйти без сохранения</s:String>
+  <s:String x:Key="UnsavedQso">Несохранённая радиосвязь</s:String>
+  <s:String x:Key="UnsavedQsoExit">Текущая радиосвязь не сохранена. Выйти из программы без сохранения?</s:String>
 </ResourceDictionary>

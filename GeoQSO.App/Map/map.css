@@ -6,6 +6,9 @@ body.dark{color-scheme:dark;--water:#222;--land:#393939;--shore:#747474;--surfac
 .leaflet-popup-content-wrapper,.leaflet-tooltip{border:1px solid var(--border);border-radius:4px;box-shadow:none}
 .leaflet-popup-close-button{color:var(--ink)!important}
 .leaflet-popup-content{margin:10px 18px 10px 12px;line-height:1.45}
+.leaflet-popup-content:focus-visible,.leaflet-popup-close-button:focus-visible,.popup-button:focus-visible{outline:2px solid var(--line);outline-offset:1px}
+.popup-button:hover,.popup-button:active{background:var(--water)}
+.popup-button:disabled{color:var(--muted);cursor:default}
 .station{display:grid;place-items:center;width:22px;height:22px;box-sizing:border-box;border:2px solid #fff;box-shadow:0 0 0 1px #262626;background:#343434;color:#fff;border-radius:50%;font-weight:700}
 .station.own{background:#17634c;border-radius:4px}
 .station.live{background:#8a441c}

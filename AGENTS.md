@@ -55,3 +55,10 @@
 
 - Keep the sidebar focused on the operational tabs. Add About in Phase 8 before public release. Keep copyright and licensing in the repository.
 - Keep the Quick Logging tooltip aligned with the saved-draft workflow and localize it in Georgian, English and Russian.
+
+## Runtime localization and dialogs
+
+- Use the observable localization binding for DataGrid column headers and detached navigation or menu content. Keep the same controls, selection and viewport when switching languages.
+- Send WebView2 localization independently of map configuration. Translate GeoQSO overlays and popup controls and preserve provider-rendered raster labels and required attribution.
+- Use owned, work-area-clamped dialogs and the neutral theme resources. Keep the non-destructive action as the keyboard default for confirmations that delete or discard data.
+- Close clean sessions without prompting. For active or unsaved QSOs, offer Save and Exit, Exit Without Saving and Cancel. Keep the draft open when validation or the database save fails.

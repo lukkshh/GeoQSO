@@ -79,16 +79,28 @@ function Wait-Status($Key) {
 }
 
 function Wait-Contact($Call) {
-    Await-Value { Find-Element $window $name $Call } "row $Call"
+    Await-Value {
+        $grid = Find-Element $window $id 'LogbookGrid'
+        if ($grid) {
+            $row = Find-Element $grid $name $Call
+            while ($row -and $row.Current.ControlType -ne [Windows.Automation.ControlType]::DataItem) {
+                $row = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($row)
+            }
+            $row
+        }
+    } "row $Call"
 }
 
 function Wait-Window($Process) {
-    $handle = Await-Value {
+    Await-Value {
         $Process.Refresh()
         if ($Process.HasExited) { throw "GeoQSO exited with $($Process.ExitCode)" }
-        if ($Process.MainWindowHandle -ne [IntPtr]::Zero) { $Process.MainWindowHandle }
+        $condition = [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::ProcessIdProperty, $Process.Id)
+        foreach ($candidate in $root.FindAll([Windows.Automation.TreeScope]::Children, $condition)) {
+            if (Find-Element $candidate $id 'SidebarToggle') { $candidate }
+        }
     } 'GeoQSO window'
-    [Windows.Automation.AutomationElement]::FromHandle($handle)
 }
 
 try {
@@ -104,7 +116,7 @@ try {
         $null = New-Item -ItemType Directory $path
         $env:GEOQSO_PROFILE_DIRECTORY = $path
         $testCall = if ($culture -eq 'ka-GE') { 'K1TEST' } else { 'Q0TEST' }
-        $profile = '{"Language":"' + $culture + '","StationSetupSeen":true}'
+        $profile = '{"Language":"' + $culture + '","StationSetupSeen":true,"Map":{"Layer":"Outline"}}'
         [IO.File]::WriteAllText((Join-Path $path 'preferences.json'), $profile)
         $process = Start-Process -FilePath $executablePath -PassThru
         try {
@@ -154,12 +166,7 @@ try {
             if ((Field 'SaveContact').Current.IsEnabled) { throw 'Saved QSO still allows repeated saves' }
             Select-Tab 'Logbook'
             Set-Field 'LogSearch' $testCall
-            $contact = Wait-Contact $testCall
-            $row = $contact
-            while ($row -and $row.Current.ControlType -ne [Windows.Automation.ControlType]::DataItem) {
-                $row = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($row)
-            }
-            if (!$row) { throw 'Contact row unavailable' }
+            $row = Wait-Contact $testCall
             $row.GetCurrentPattern($selection).Select()
             Click-Field 'EditContact'
             Set-Field 'FieldComments' 'isolated desktop edit'
@@ -180,23 +187,19 @@ try {
             }
             Select-Tab 'Logbook'
             Set-Field 'LogSearch' $testCall
-            $contact = Wait-Contact $testCall
-            $row = $contact
-            while ($row -and $row.Current.ControlType -ne [Windows.Automation.ControlType]::DataItem) {
-                $row = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($row)
-            }
+            $row = Wait-Contact $testCall
             $row.GetCurrentPattern($selection).Select()
             Click-Field 'EditContact'
             if ((Read-Field 'FieldComments') -ne 'isolated desktop edit') { throw 'Edited comment did not survive restart' }
             if ((Read-Field 'FieldStartUtc') -ne $initialStart) { throw 'Historical start changed' }
             Select-Tab 'Logbook'
-            $contact = Wait-Contact $testCall
+            $row = Wait-Contact $testCall
             if (!(Field 'DeleteContact').Current.IsEnabled) { $row.GetCurrentPattern($selection).Select() }
             Click-Field 'DeleteContact'
             $confirm = Await-Value {
                 $condition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty, $process.Id)
                 foreach ($popup in $root.FindAll([Windows.Automation.TreeScope]::Children, $condition)) {
-                    Find-Element $popup $name $words.Yes ([Windows.Automation.ControlType]::Button)
+                    Find-Element $popup $name $words.DialogDeleteAction ([Windows.Automation.ControlType]::Button)
                 }
             } 'delete confirmation'
             $confirm.GetCurrentPattern($invoke).Invoke()

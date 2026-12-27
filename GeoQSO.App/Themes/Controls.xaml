@@ -5,6 +5,9 @@
  <Style x:Key="GeoQsoPrimaryButton" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
   <Setter Property="Appearance" Value="Primary"/>
  </Style>
+ <DataTemplate x:Key="DialogButtonText">
+  <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"/>
+ </DataTemplate>
 
  <Style TargetType="DataGrid">
   <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>

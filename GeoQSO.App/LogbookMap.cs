@@ -17,7 +17,8 @@ public partial class LogbookViewModel
     [ObservableProperty] private string pickLatitude = "";
     [ObservableProperty] private string pickLongitude = "";
     [ObservableProperty] private string pickGrid = "";
-    [ObservableProperty] private string pickError = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PickError))] private string pickErrorKey = "";
+    public string PickError => Text(PickErrorKey);
     [ObservableProperty] private string mapTileTemplate = "";
     [ObservableProperty] private string mapTileCredit = "";
     private StationLocationSelection? locationSelection;
@@ -70,7 +71,7 @@ public partial class LogbookViewModel
             next.Contacts is not ("Current" or "Selected" or "Filtered" or "All")) return;
         if (next.Layer == "Custom" && !MapPreferences.IsCustomTileTemplate(next.CustomTileUrl))
         {
-            Status = Text("MapCustomInvalid");
+            StatusKey = "MapCustomInvalid";
             OnPropertyChanged(nameof(MapLayer));
             return;
         }
@@ -98,11 +99,11 @@ public partial class LogbookViewModel
         var credit = MapTileCredit.Trim();
         if (!MapPreferences.IsCustomTileTemplate(template) || credit.Length is < 1 or > 240)
         {
-            Status = Text("MapCustomInvalid");
+            StatusKey = "MapCustomInvalid";
             return;
         }
         ChangeMap(options => options with { CustomTileUrl = template, CustomAttribution = credit, Layer = "Custom" });
-        Status = Text("PreferencesSaved");
+        StatusKey = "PreferencesSaved";
     }
 
     [RelayCommand]
@@ -177,11 +178,11 @@ public partial class LogbookViewModel
         }
         if (!measurement.Start(MapStation.Location))
         {
-            Status = Text("MapMeasureStationRequired");
+            StatusKey = "MapMeasureStationRequired";
             OnPropertyChanged(nameof(IsMeasuring));
             return;
         }
-        if (Status == Text("MapMeasureStationRequired")) Status = "";
+        if (StatusKey == "MapMeasureStationRequired") StatusKey = "";
         ClearMapSelection();
         OnPropertyChanged(nameof(IsMeasuring));
         OnPropertyChanged(nameof(MeasurementResult));
@@ -212,7 +213,7 @@ public partial class LogbookViewModel
     {
         if (locationSelection?.Preview(PickLatitude, PickLongitude, PickGrid, gridWasEdited) != true)
         {
-            PickError = Text("StationLocationInvalid");
+            PickErrorKey = "StationLocationInvalid";
             return;
         }
         ShowPickFields();
@@ -225,7 +226,7 @@ public partial class LogbookViewModel
         if (!PickingStation || locationSelection is null ||
             !locationSelection.Preview(PickLatitude, PickLongitude, PickGrid, gridWasEdited))
         {
-            PickError = Text("StationLocationInvalid");
+            PickErrorKey = "StationLocationInvalid";
             return;
         }
         var station = locationSelection.Confirm();
@@ -242,7 +243,7 @@ public partial class LogbookViewModel
             OnPropertyChanged(nameof(NeedsStationLocation));
             if (Draft.Id == 0 || changedLocation) RefreshLocation();
             CloseStationPicker();
-            Status = Text("PreferencesSaved");
+            StatusKey = "PreferencesSaved";
         });
     }
 
@@ -262,7 +263,7 @@ public partial class LogbookViewModel
         PickLatitude = locationSelection?.Point?.Latitude.ToString("G", CultureInfo.InvariantCulture) ?? "";
         PickLongitude = locationSelection?.Point?.Longitude.ToString("G", CultureInfo.InvariantCulture) ?? "";
         PickGrid = locationSelection?.Grid ?? "";
-        PickError = "";
+        PickErrorKey = "";
         gridWasEdited = false;
         updatingPick = false;
     }
@@ -275,7 +276,7 @@ public partial class LogbookViewModel
         if (Busy || !CanDiscard()) return;
         FullMap = false;
         LoadDraft(contact with { });
-        Status = "";
+        StatusKey = "";
         Page = 1;
         FocusCallsign?.Invoke();
     }

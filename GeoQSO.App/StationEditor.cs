@@ -23,7 +23,9 @@ public sealed partial class StationEditor : ObservableObject
     [ObservableProperty] private string mode = "";
     [ObservableProperty] private string timeZoneId = TimeZoneInfo.Local.Id;
     [ObservableProperty] private bool useMiles;
-    [ObservableProperty] private string error = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Error))] private string errorKey = "";
+    public string Error => Localization.Text(ErrorKey);
+    internal void RefreshLanguage() => OnPropertyChanged(nameof(Error));
 
     private bool loading;
     private bool preferGrid;
@@ -58,7 +60,7 @@ public sealed partial class StationEditor : ObservableObject
         Mode = station.Mode;
         TimeZoneId = TimeZones.Any(z => z.Id == station.TimeZoneId) ? station.TimeZoneId : TimeZoneInfo.Local.Id;
         UseMiles = station.UseMiles;
-        Error = "";
+        ErrorKey = "";
         preferGrid = false;
         loading = false;
     }
@@ -68,14 +70,14 @@ public sealed partial class StationEditor : ObservableObject
     {
         if (Maidenhead.Decode(Grid) is not { } point)
         {
-            Error = Localization.Text("StationLocationInvalid");
+            ErrorKey = "StationLocationInvalid";
             return;
         }
         loading = true;
         Latitude = Format(point.Latitude);
         Longitude = Format(point.Longitude);
         loading = false;
-        Error = "";
+        ErrorKey = "";
     }
 
     [RelayCommand]
@@ -83,14 +85,14 @@ public sealed partial class StationEditor : ObservableObject
     {
         if (!TryPoint(out var location) || location is not { } point)
         {
-            Error = Localization.Text("StationLocationInvalid");
+            ErrorKey = "StationLocationInvalid";
             return;
         }
         loading = true;
         Grid = Maidenhead.Encode(point);
         loading = false;
         preferGrid = false;
-        Error = "";
+        ErrorKey = "";
     }
 
     public StationProfile? Build()
@@ -113,7 +115,7 @@ public sealed partial class StationEditor : ObservableObject
             !OptionalZone(CqZone, 40, out var cqZone) || !OptionalZone(ItuZone, 90, out var ituZone) ||
             Mode.Trim().Length > 24)
             return Invalid("StationDefaultsInvalid");
-        Error = "";
+        ErrorKey = "";
         return new StationProfile
         {
             Callsign = call, OperatorName = OperatorName.Trim(), Country = Country.Trim(), Qth = Qth.Trim(),
@@ -126,7 +128,7 @@ public sealed partial class StationEditor : ObservableObject
 
     private StationProfile? Invalid(string key)
     {
-        Error = Localization.Text(key);
+        ErrorKey = key;
         return null;
     }
 

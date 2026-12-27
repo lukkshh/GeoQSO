@@ -43,7 +43,7 @@
  <Grid Background="{DynamicResource WindowBackgroundBrush}" TextElement.Foreground="{DynamicResource PrimaryTextBrush}">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Grid Background="{DynamicResource SidebarBackgroundBrush}">
-   <ui:TitleBar Title="GeoQSO" Margin="47,0,0,0">
+   <ui:TitleBar x:Name="WindowTitleBar" Title="GeoQSO" Margin="47,0,0,0">
     <ui:TitleBar.Icon><ui:ImageIcon Source="{StaticResource GeoQsoLogo}" RenderOptions.BitmapScalingMode="HighQuality"/></ui:TitleBar.Icon>
    </ui:TitleBar>
    <ui:Button Cursor="Hand" x:Name="SidebarToggle" Command="{Binding ToggleSidebarCommand}" HorizontalAlignment="Left"
@@ -191,14 +191,14 @@
         <Style.Triggers><DataTrigger Binding="{Binding DashboardRows.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
        </Style></TextBlock.Style>
       </TextBlock>
-      <DataGrid x:Name="DashboardGrid" FrozenColumnCount="2" ItemsSource="{Binding DashboardRows}" SelectionMode="Single" IsSynchronizedWithCurrentItem="False" SelectionChanged="ContactRowChanged" PreviewMouseLeftButtonDown="ContactRowPressed" MouseDoubleClick="EditRow" Sorting="SortRows" AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{DynamicResource StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{DynamicResource Callsign}" Binding="{Binding Callsign}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="150" Header="{DynamicResource OperatorName}" Binding="{Binding OperatorName}"/>
-<DataGridTemplateColumn MinWidth="68" Header="{DynamicResource Flag}" CellTemplate="{StaticResource FlagCell}" CanUserSort="False"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="142" Header="{DynamicResource Country}" Binding="{Binding Country}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{DynamicResource Frequency}" Binding="{Binding Frequency}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="95" Header="{DynamicResource Band}" Binding="{Binding Band}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="85" Header="{DynamicResource Mode}" Binding="{Binding Mode}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslSent}" Binding="{Binding QslSent}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslReceived}" Binding="{Binding QslReceived}"/></DataGrid.Columns></DataGrid>
+      <DataGrid x:Name="DashboardGrid" FrozenColumnCount="2" ItemsSource="{Binding DashboardRows}" SelectionMode="Single" IsSynchronizedWithCurrentItem="False" SelectionChanged="ContactRowChanged" PreviewMouseLeftButtonDown="ContactRowPressed" MouseDoubleClick="EditRow" Sorting="SortRows" AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{local:Localize StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{local:Localize Callsign}" Binding="{Binding Callsign}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="150" Header="{local:Localize OperatorName}" Binding="{Binding OperatorName}"/>
+<DataGridTemplateColumn MinWidth="68" Header="{local:Localize Flag}" CellTemplate="{StaticResource FlagCell}" CanUserSort="False"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="142" Header="{local:Localize Country}" Binding="{Binding Country}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{local:Localize Frequency}" Binding="{Binding Frequency}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="95" Header="{local:Localize Band}" Binding="{Binding Band}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="85" Header="{local:Localize Mode}" Binding="{Binding Mode}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslSent}" Binding="{Binding QslSent}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslReceived}" Binding="{Binding QslReceived}"/></DataGrid.Columns></DataGrid>
      </Grid>
     </Grid>
    </TabItem>
@@ -292,14 +292,14 @@
        <WrapPanel><CheckBox Cursor="Hand" Content="{DynamicResource QslSent}" IsChecked="{Binding Draft.QslSent}" Margin="0,0,15,0"/><CheckBox Cursor="Hand" Content="{DynamicResource QslReceived}" IsChecked="{Binding Draft.QslReceived}"/></WrapPanel>
        </StackPanel>
        <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,12,0,6" Text="{DynamicResource History}" FontSize="17"/>
-       <ContentControl Height="160"><DataGrid x:Name="HistoryGrid" ItemsSource="{Binding History}"  AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{DynamicResource StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{DynamicResource Callsign}" Binding="{Binding Callsign}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="150" Header="{DynamicResource OperatorName}" Binding="{Binding OperatorName}"/>
-<DataGridTemplateColumn MinWidth="68" Header="{DynamicResource Flag}" CellTemplate="{StaticResource FlagCell}" CanUserSort="False"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="142" Header="{DynamicResource Country}" Binding="{Binding Country}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{DynamicResource Frequency}" Binding="{Binding Frequency}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="95" Header="{DynamicResource Band}" Binding="{Binding Band}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="85" Header="{DynamicResource Mode}" Binding="{Binding Mode}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslSent}" Binding="{Binding QslSent}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslReceived}" Binding="{Binding QslReceived}"/></DataGrid.Columns></DataGrid></ContentControl>
+       <ContentControl Height="160"><DataGrid x:Name="HistoryGrid" ItemsSource="{Binding History}"  AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{local:Localize StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{local:Localize Callsign}" Binding="{Binding Callsign}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="150" Header="{local:Localize OperatorName}" Binding="{Binding OperatorName}"/>
+<DataGridTemplateColumn MinWidth="68" Header="{local:Localize Flag}" CellTemplate="{StaticResource FlagCell}" CanUserSort="False"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="142" Header="{local:Localize Country}" Binding="{Binding Country}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{local:Localize Frequency}" Binding="{Binding Frequency}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="95" Header="{local:Localize Band}" Binding="{Binding Band}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="85" Header="{local:Localize Mode}" Binding="{Binding Mode}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslSent}" Binding="{Binding QslSent}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslReceived}" Binding="{Binding QslReceived}"/></DataGrid.Columns></DataGrid></ContentControl>
       </StackPanel>
      </ScrollViewer>
     </DockPanel>
@@ -331,18 +331,18 @@
        <Style.Triggers><DataTrigger Binding="{Binding Rows.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
       </Style></TextBlock.Style>
      </TextBlock>
-     <DataGrid x:Name="LogbookGrid" FrozenColumnCount="2" Sorting="SortRows" ItemsSource="{Binding Rows}" SelectionMode="Single" IsSynchronizedWithCurrentItem="False" SelectionChanged="ContactRowChanged" PreviewMouseLeftButtonDown="ContactRowPressed" MouseDoubleClick="EditRow" AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.ContextMenu><ContextMenu><MenuItem Header="{DynamicResource Edit}" Command="{Binding EditCommand}"/><MenuItem Header="{DynamicResource Delete}" Command="{Binding DeleteCommand}"/></ContextMenu></DataGrid.ContextMenu><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{DynamicResource StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{DynamicResource Callsign}" Binding="{Binding Callsign}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="150" Header="{DynamicResource OperatorName}" Binding="{Binding OperatorName}"/>
-<DataGridTemplateColumn MinWidth="68" Header="{DynamicResource Flag}" CellTemplate="{StaticResource FlagCell}" CanUserSort="False"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="142" Header="{DynamicResource Country}" Binding="{Binding Country}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{DynamicResource Frequency}" Binding="{Binding Frequency}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="95" Header="{DynamicResource Band}" Binding="{Binding Band}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="85" Header="{DynamicResource Mode}" Binding="{Binding Mode}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="112" Header="{DynamicResource RstSent}" Binding="{Binding RstSent}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="112" Header="{DynamicResource RstReceived}" Binding="{Binding RstReceived}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="100" Header="{DynamicResource Distance}" Binding="{Binding Distance, StringFormat=N0}"/>
-<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="98" Header="{DynamicResource Power}" Binding="{Binding Power}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslSent}" Binding="{Binding QslSent}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslReceived}" Binding="{Binding QslReceived}"/></DataGrid.Columns></DataGrid>
+     <DataGrid x:Name="LogbookGrid" FrozenColumnCount="2" Sorting="SortRows" ItemsSource="{Binding Rows}" SelectionMode="Single" IsSynchronizedWithCurrentItem="False" SelectionChanged="ContactRowChanged" PreviewMouseLeftButtonDown="ContactRowPressed" MouseDoubleClick="EditRow" AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.ContextMenu><ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" Background="{DynamicResource ElevatedSurfaceBrush}" Foreground="{DynamicResource PrimaryTextBrush}" BorderBrush="{DynamicResource BorderBrush}"><MenuItem Header="{local:Localize Edit}" Command="{Binding EditCommand}"/><MenuItem Header="{local:Localize Delete}" Command="{Binding DeleteCommand}"/></ContextMenu></DataGrid.ContextMenu><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{local:Localize StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{local:Localize Callsign}" Binding="{Binding Callsign}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="150" Header="{local:Localize OperatorName}" Binding="{Binding OperatorName}"/>
+<DataGridTemplateColumn MinWidth="68" Header="{local:Localize Flag}" CellTemplate="{StaticResource FlagCell}" CanUserSort="False"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="142" Header="{local:Localize Country}" Binding="{Binding Country}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{local:Localize Frequency}" Binding="{Binding Frequency}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="95" Header="{local:Localize Band}" Binding="{Binding Band}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="85" Header="{local:Localize Mode}" Binding="{Binding Mode}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="112" Header="{local:Localize RstSent}" Binding="{Binding RstSent}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="112" Header="{local:Localize RstReceived}" Binding="{Binding RstReceived}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="100" Header="{local:Localize Distance}" Binding="{Binding Distance, StringFormat=N0}"/>
+<DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="98" Header="{local:Localize Power}" Binding="{Binding Power}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslSent}" Binding="{Binding QslSent}"/><DataGridCheckBoxColumn ElementStyle="{StaticResource LogbookCheckBox}" MinWidth="125" Header="{DynamicResource QslReceived}" Binding="{Binding QslReceived}"/></DataGrid.Columns></DataGrid>
      </Grid>
     </DockPanel>
    </TabItem>
@@ -351,7 +351,7 @@
      <StackPanel x:Name="SettingsContent" Margin="12" MaxWidth="940">
       <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" Text="{DynamicResource Settings}" FontSize="24" Margin="0,0,0,12"/>
       <Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Language}" Target="{Binding ElementName=LanguageSelector}"/>
-      <ComboBox Cursor="Hand" x:Name="LanguageSelector" SelectedValuePath="Tag" SelectedValue="{Binding SelectedLanguage}" Margin="0,0,0,10">
+      <ComboBox Cursor="Hand" x:Name="LanguageSelector" IsEnabled="{Binding ThemeChangeAllowed}" SelectedValuePath="Tag" SelectedValue="{Binding SelectedLanguage}" Margin="0,0,0,10">
        <ComboBoxItem Tag="ka-GE" Content="ქართული"/><ComboBoxItem Tag="en-US" Content="English"/><ComboBoxItem Tag="ru-RU" Content="Русский"/>
       </ComboBox>
       <CheckBox x:Name="QuickLoggingSetting" Cursor="Hand" Content="{DynamicResource QuickLogging}"

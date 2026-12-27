@@ -27,3 +27,5 @@ The approved GeoQSO assets live in [GeoQSO.App/Assets/Branding](GeoQSO.App/Asset
 Release and Debug builds produce `GeoQSO.exe`. The runtime artwork is embedded. For portable use, distribute the complete publish folder so that the map and third-party notices are included. A framework-dependent publish requires the .NET 10 Desktop Runtime. Add `-r win-x64 --self-contained true` to publish with the .NET runtime included.
 
 GeoQSO is licensed under the [MIT License](LICENSE). Copyright (c) 2026 Luka Shvelidze.
+
+GeoQSO's map controls and popups follow the application language. OpenStreetMap renders street names into its standard raster tiles. Custom raster layers use the labels supplied by their configured provider and URL. The bundled coastline layer contains no place-name labels. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)

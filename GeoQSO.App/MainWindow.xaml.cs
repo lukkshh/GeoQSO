@@ -27,6 +27,9 @@ public partial class MainWindow : FluentWindow
     public MainWindow(LogbookViewModel model)
     {
         InitializeComponent();
+        WindowChromeLabels.Attach(WindowTitleBar);
+        foreach (var picker in new[] { DashboardFrom, DashboardTo, LogFrom, LogTo, WorldMapFrom, WorldMapTo })
+            WindowChromeLabels.Attach(picker, () => model.StatusKey = "InvalidFilterDate");
         viewModel = model;
         worldMap = new WorldMapView(model);
         editorHost = EditorStandaloneHost;
@@ -51,9 +54,9 @@ public partial class MainWindow : FluentWindow
         model.FocusMapSearch += FocusWorldMapSearch;
         model.ReadDirectorySecret = () => DirectorySecret.Password;
         model.ClearDirectorySecret = DirectorySecret.Clear;
-        Language = XmlLanguage.GetLanguage(System.Globalization.CultureInfo.CurrentCulture.IetfLanguageTag);
-        model.ConfirmDiscard = () => LocalizedDialog.Show("Discard", this, confirm: true);
-        model.ConfirmDelete = () => LocalizedDialog.Show("Confirm", this, confirm: true);
+        Language = XmlLanguage.GetLanguage(Localization.Culture.IetfLanguageTag);
+        model.ConfirmDiscard = () => LocalizedDialog.Show(DialogKind.Discard, this);
+        model.ConfirmDelete = () => LocalizedDialog.Show(DialogKind.Delete, this);
         model.FocusCallsign += () => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
         {
             if (model.Page == 0 && compactDashboard && showCompactMap)
@@ -100,7 +103,7 @@ public partial class MainWindow : FluentWindow
             AdaptDashboard();
             await SyncLayoutAsync();
             if (model.ShowStationSetup)
-                await model.DismissSetupAsync(LocalizedDialog.Show("StationSetup", this, confirm: true));
+                await model.DismissSetupAsync(LocalizedDialog.Show(DialogKind.StationSetup, this));
         };
         Closed += (_, _) =>
         {
@@ -232,8 +235,30 @@ public partial class MainWindow : FluentWindow
     {
         if (closingSaved) return;
         args.Cancel = true;
-        if (savingDesktop || viewModel.Busy || viewModel.IsDirty && !LocalizedDialog.Show("Discard", this, confirm: true)) return;
+        if (savingDesktop || viewModel.Busy) return;
         savingDesktop = true;
+        try
+        {
+            if (Keyboard.FocusedElement is System.Windows.Controls.TextBox field && EditorPanel.IsAncestorOf(field))
+                field.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+            if (viewModel.HasPendingExit)
+            {
+                var choice = LocalizedDialog.ShowExit(this);
+                if (choice == ExitChoice.Cancel) return;
+                if (choice == ExitChoice.Save && !await viewModel.SaveForExitAsync())
+                {
+                    if (viewModel.FullMap) viewModel.ToggleFullMapCommand.Execute(null);
+                    if (viewModel.Page is not (0 or 1)) viewModel.Page = 1;
+                    return;
+                }
+            }
+            await FinishClosingAsync();
+        }
+        finally { savingDesktop = false; }
+    }
+
+    private async Task FinishClosingAsync()
+    {
         var columns = new[] { DashboardGrid, LogbookGrid, HistoryGrid }.ToDictionary(grid => grid.Name,
             grid => grid.Columns.Where(column => !string.IsNullOrEmpty(column.SortMemberPath))
                 .Select(column => new GeoQSO.Core.DeskColumn(column.SortMemberPath, column.DisplayIndex,

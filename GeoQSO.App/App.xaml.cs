@@ -44,7 +44,7 @@ public partial class App : Application
         catch (Exception error)
         {
             Log.Error(error, "GeoQSO startup failed");
-            LocalizedDialog.Show("StartupError");
+            LocalizedDialog.Show(DialogKind.StartupError);
             Shutdown(1);
         }
     }

@@ -77,7 +77,51 @@ function icon(kind, approximate = false) {
         html:'<span class="station '+ kind + (approximate ? ' approximate' : '') +'">'+sign+'</span>'});
 }
 function popupOptions() {
-    return {autoPan:false,minWidth:205,maxWidth:255,maxHeight:Math.max(70,Math.min(185,map.getSize().y-75))};
+    const size = map.getSize();
+    const maxWidth = Math.max(90, Math.min(255, size.x - 48));
+    return {autoPan:false,minWidth:Math.min(160,maxWidth),maxWidth,maxHeight:Math.max(32,Math.min(185,size.y-64))};
+}
+function positionPopup() {
+    const element = activePopup?.getElement();
+    if (!element) return;
+    element.style.translate = "";
+    const size = map.getSize(), anchor = map.latLngToContainerPoint(activePopup.getLatLng());
+    if (anchor.x < 0 || anchor.x > size.x || anchor.y < 0 || anchor.y > size.y) return;
+    const bounds = element.getBoundingClientRect(), view = map.getContainer().getBoundingClientRect();
+    const dx = Math.min(view.right - 5 - bounds.right, Math.max(0, view.left + 5 - bounds.left));
+    const dy = Math.min(view.bottom - 5 - bounds.bottom, Math.max(0, view.top + 5 - bounds.top));
+    element.style.translate = `${dx}px ${dy}px`;
+}
+function refreshPopup(updateContent = true) {
+    const element = activePopup?.getElement();
+    if (!element) return;
+    if (updateContent) {
+        const content = element.querySelector(".leaflet-popup-content");
+        const scroll = content.scrollTop;
+        Object.assign(activePopup.options, popupOptions());
+        activePopup.update();
+        content.scrollTop = scroll;
+    }
+    const close = element.querySelector(".leaflet-popup-close-button");
+    if (close) {
+        close.title = text("Close");
+        close.setAttribute("aria-label",text("Close"));
+    }
+    positionPopup();
+}
+function applyLocalization(state) {
+    labels = state.labels;
+    language = state.language;
+    document.documentElement.lang = language;
+    map.getContainer().setAttribute("aria-label", text("WorldMap"));
+    document.getElementById("picker-help").textContent = text("MapPickHelp");
+    for (const [layer, caption] of [[own, ownData?.callsign || text("MyStation")], [picker, text("StationLocation")]]) {
+        if (!layer) continue;
+        layer.options.title = layer.options.alt = caption;
+        const element = layer.getElement();
+        if (element) { element.title = caption; element.setAttribute("aria-label", caption); }
+    }
+    refreshPopup();
 }
 function popup(marker, historic) {
     const root = document.createElement("div"), title = document.createElement("div");
@@ -150,7 +194,7 @@ function updateMarker(layer, data, kind, historical) {
     }
     layer.geoData = data;
     layer.geoHistorical = historical;
-    if (layer.isPopupOpen()) layer.getPopup().update();
+    if (layer.isPopupOpen()) refreshPopup();
     return layer;
 }
 function updatePath(layer, marker, coordinates, dashArray) {
@@ -238,8 +282,9 @@ function refreshMeasurement(state) {
         }).addTo(map);
     }
 }
-map.on("popupopen", event => { activePopup = event.popup; });
+map.on("popupopen", event => { activePopup = event.popup; refreshPopup(false); });
 map.on("popupclose", event => { if (activePopup === event.popup) activePopup = null; });
+map.on("moveend zoomend", positionPopup);
 document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey ||
         event.isComposing) return;
@@ -308,7 +353,7 @@ function groupPopup(group) {
     previous.className=next.className="popup-button";
     previous.textContent=text("Previous"); next.textContent=text("Next");
     const pageSize=10;
-    let offset=0;
+    let offset=group.popupOffset || 0;
     function render(){
         heading.textContent=text("MapSameLocation")+" · "+formatNumber(group.contacts.length,0);
         list.replaceChildren();
@@ -322,6 +367,7 @@ function groupPopup(group) {
         previous.disabled=offset===0;
         next.disabled=offset+pageSize>=group.contacts.length;
         navigation.hidden=group.contacts.length<=pageSize;
+        group.popupOffset=offset;
     }
     previous.addEventListener("click",()=>{offset-=pageSize;render();});
     next.addEventListener("click",()=>{offset+=pageSize;render();});
@@ -341,6 +387,7 @@ function showPicker(active, coord) {
     picking=active;
     document.body.classList.toggle("picking",active);
     const help=document.getElementById("picker-help"); help.hidden=!active; help.textContent=text("MapPickHelp");
+    if (active && picker && coord && picker.getLatLng().equals(near(coord,map.getCenter().lng))) return;
     if(picker){picker.remove();picker=null;}
     if(active && coord) {
         picker=L.marker(near(coord,map.getCenter().lng),{icon:icon("pick"),draggable:true,
@@ -369,14 +416,15 @@ function resizeMap() {
         map.invalidateSize({pan:false,animate:false});
         map.setView(stableCenter,zoom,{animate:false,reset:true});
         resizing=false;
+        refreshPopup();
     });
 }
 window.addEventListener("resize",resizeMap);
 bridge.addEventListener("message", ({data:m})=>{
     switch(m.kind){
+    case "localization": applyLocalization(m); break;
     case "configuration":
-        options=m.options; labels=m.labels; language=m.language; dark=m.dark;
-        document.documentElement.lang=language; document.getElementById("map").setAttribute("aria-label",text("WorldMap"));
+        options=m.options; dark=m.dark;
         document.body.classList.toggle("dark",dark);
         if(land) land.eachLayer(layer=>layer.setStyle(styleLand()));
         applyTiles(); setCluster(options.cluster);

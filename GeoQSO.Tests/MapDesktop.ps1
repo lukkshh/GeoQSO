@@ -12,6 +12,7 @@ $id=[Windows.Automation.AutomationElement]::AutomationIdProperty
 $name=[Windows.Automation.AutomationElement]::NameProperty
 $type=[Windows.Automation.AutomationElement]::ControlTypeProperty
 $scope=[Windows.Automation.TreeScope]::Descendants
+$root=[Windows.Automation.AutomationElement]::RootElement
 $invoke=[Windows.Automation.InvokePattern]::Pattern
 $value=[Windows.Automation.ValuePattern]::Pattern
 $select=[Windows.Automation.SelectionItemPattern]::Pattern
@@ -50,13 +51,16 @@ function Open-App {
  $handle=Wait-For {
   $app.Refresh()
   if($app.HasExited){throw "Application exited with $($app.ExitCode)"}
-  if($app.MainWindowHandle -ne [IntPtr]::Zero){$app.MainWindowHandle}
+  $condition=[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ProcessIdProperty,$app.Id)
+  foreach($candidate in $root.FindAll([Windows.Automation.TreeScope]::Children,$condition)){
+   if(Find $candidate $id 'SidebarToggle'){[IntPtr]$candidate.Current.NativeWindowHandle}
+  }
  } 'GeoQSO window'
  $script:window=[Windows.Automation.AutomationElement]::FromHandle($handle)
 }
 function Close-App {
  if(!$app -or $app.HasExited){return}
- $null=$app.CloseMainWindow()
+ Click 'TitleBarCloseButton'
  if(!$app.WaitForExit(7000)){ Stop-Process -Id $app.Id -Force; $app.WaitForExit(); throw 'Test app did not close normally' }
 }
 function New-Profile($culture) {
@@ -102,37 +106,32 @@ function Shot($label) {
  try {
   $graphics=[Drawing.Graphics]::FromImage($bitmap)
   $dc=$graphics.GetHdc()
-  try {$success=[GeoMapTestNative]::PrintWindow($app.MainWindowHandle,$dc,2)}
+  try {$success=[GeoMapTestNative]::PrintWindow(([IntPtr]$window.Current.NativeWindowHandle),$dc,2)}
   finally {$graphics.ReleaseHdc($dc);$graphics.Dispose()}
   if(!$success){throw "Window capture failed: $label"}
   $bitmap.Save((Join-Path $shots "$label.png"),[Drawing.Imaging.ImageFormat]::Png)
  } finally {$bitmap.Dispose()}
 }
 function Choose-Layer($key) {
- $selector=Field 'MapLayerPicker'
- $selector.SetFocus()
- $app.Refresh()
- $null=[GeoMapTestNative]::SetForegroundWindow($app.MainWindowHandle)
- $null=Wait-For {[GeoMapTestNative]::GetForegroundWindow() -eq $app.MainWindowHandle} 'foreground test window'
- [Windows.Forms.SendKeys]::SendWait('{HOME}{DOWN}{DOWN}')
+ Select-Option 'MapLayerPicker' $key
  $null=Wait-For {(Get-Content (Join-Path $profile 'preferences.json') -Raw | ConvertFrom-Json).Map.Layer -eq 'Outline'} $key
+}
+function Select-Option($automationId,$key) {
+ $selector=Field $automationId
+ $selector.GetCurrentPattern($expand).Expand()
+ $option=Wait-For {Find $selector $name $words[$key] ([Windows.Automation.ControlType]::ListItem)} $key
+ $option.GetCurrentPattern($select).Select()
 }
 function Set-Theme($theme, $returnTab) {
  Tab 'Settings'
- $selector=Field 'ThemeSelector'
- $app.Refresh()
- $null=[GeoMapTestNative]::SetForegroundWindow($app.MainWindowHandle)
- $null=Wait-For {[GeoMapTestNative]::GetForegroundWindow() -eq $app.MainWindowHandle} 'foreground test window'
- $selector.SetFocus()
- $keys=if($theme -eq 'Dark'){'{HOME}{DOWN}'}else{'{HOME}{DOWN}{DOWN}'}
- [Windows.Forms.SendKeys]::SendWait($keys)
+ Select-Option 'ThemeSelector' $theme
  $null=Wait-For {(Get-Content (Join-Path $profile 'preferences.json') -Raw | ConvertFrom-Json).Theme -eq $theme} "$theme preference"
  Tab $returnTab
 }
 function Choose-MapPoint {
  $app.Refresh()
- $null=[GeoMapTestNative]::SetForegroundWindow($app.MainWindowHandle)
- $null=Wait-For {[GeoMapTestNative]::GetForegroundWindow() -eq $app.MainWindowHandle} 'foreground test window'
+ $null=[GeoMapTestNative]::SetForegroundWindow(([IntPtr]$window.Current.NativeWindowHandle))
+ $null=Wait-For {[GeoMapTestNative]::GetForegroundWindow() -eq ([IntPtr]$window.Current.NativeWindowHandle)} 'foreground test window'
  $rect=$window.Current.BoundingRectangle
  $null=[GeoMapTestNative]::SetCursorPos([int]($rect.Left+$rect.Width*.66),[int]($rect.Top+$rect.Height*.66))
  [GeoMapTestNative]::mouse_event(2,0,0,0,[UIntPtr]::Zero)

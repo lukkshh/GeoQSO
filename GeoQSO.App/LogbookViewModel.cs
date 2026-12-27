@@ -110,6 +110,22 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
     [ObservableProperty] private bool startLocked = true;
     [ObservableProperty] private bool endLocked = true;
     [ObservableProperty] private string selectedLanguage = "ka-GE";
+    partial void OnSelectedLanguageChanged(string value)
+    {
+        var language = Localization.SupportedLanguage(value);
+        if (language == Localization.SupportedLanguage(preferences.Language)) return;
+        preferences = preferences with { Language = language };
+        Localization.Apply(language);
+        NotifyLocation();
+        OnPropertyChanged(nameof(StartHint));
+        OnPropertyChanged(nameof(EndHint));
+        OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(DirectoryStatus));
+        OnPropertyChanged(nameof(LocationError));
+        OnPropertyChanged(nameof(PickError));
+        Station.RefreshLanguage();
+        _ = GuardAsync(() => PersistPreferencesAsync(preferences), "LanguageSaveFailed");
+    }
     [ObservableProperty] private bool quickLogging;
     [ObservableProperty] private bool showLocalTime;
     [ObservableProperty] private string digitalReport = "";
@@ -120,6 +136,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
     public bool CanEditDraft => !Busy && !completed;
     public bool IsDirty => !completed && (Draft != baseline || InvalidFrequency || InvalidPower || !StartLocked || !EndLocked ||
         HasInputErrors?.Invoke() == true);
+    public bool HasPendingExit => IsDirty || (!completed && Draft.Id == 0 && timing?.HasStarted == true);
 
     public string Callsign
     {
@@ -205,7 +222,8 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
     [ObservableProperty] private IReadOnlyList<Qso> history = [];
     [ObservableProperty] private int page;
     [ObservableProperty] private int total;
-    [ObservableProperty] private string status = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Status))] private string statusKey = "";
+    public string Status => Text(StatusKey);
     [ObservableProperty] private string search = "";
     [ObservableProperty] private string country = "";
     [ObservableProperty] private string band = "";
@@ -235,7 +253,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
             preferences = store.Read();
             if (!store.Exists && Recent.FirstOrDefault() is { } recent)
                 preferences = preferences.Remember(recent);
-            SelectedLanguage = preferences.Language;
+            SelectedLanguage = Localization.SupportedLanguage(preferences.Language);
             QuickLogging = preferences.QuickLogging;
             ShowLocalTime = preferences.ShowLocalTime;
             DigitalReport = preferences.DigitalReport;
@@ -265,7 +283,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
     {
         if (!CanDiscard()) return;
         ResetDraft(waiting: false);
-        Status = "";
+        StatusKey = "";
         Page = target;
         FocusCallsign?.Invoke();
     }
@@ -275,7 +293,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
     {
         if (Busy || !CanDiscard()) return;
         ResetDraft(waiting: true);
-        Status = "";
+        StatusKey = "";
     }
 
     private bool CanDiscard() => !IsDirty || ConfirmDiscard?.Invoke() == true;
@@ -311,7 +329,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
     {
         if (!CanDiscard()) return;
         LoadDraft(Selected! with { });
-        Status = "";
+        StatusKey = "";
         Page = 1;
         FocusCallsign?.Invoke();
     }
@@ -349,7 +367,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
         if (FullMap) { ToggleFullMap(); return; }
         if (Page != 1 || !CanDiscard()) return;
         ResetDraft(waiting: true);
-        Status = "";
+        StatusKey = "";
         Page = 0;
     }
 
@@ -364,7 +382,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
         if (provider != "Offline" && (secret.Length == 0 && priorSecret.Length == 0 ||
             provider == "QRZ" && string.IsNullOrWhiteSpace(DirectoryUsername)))
         {
-            Status = Text("DirectoryCredentialsMissing");
+            StatusKey = "DirectoryCredentialsMissing";
             return;
         }
         var proposed = preferences with
@@ -376,7 +394,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
         };
         if (proposed.DigitalReport.Length > 12)
         {
-            Status = Text("ReportInvalid");
+            StatusKey = "ReportInvalid";
             return;
         }
         Busy = true;
@@ -393,7 +411,6 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
                 if (proposed.Station.Location != preferences.Station.Location) StopMeasuring();
                 preferences = proposed;
                 ClearDirectorySecret?.Invoke();
-                Localization.Apply(preferences.Language);
                 Station.Load(station);
                 OnPropertyChanged(nameof(StationCallsign));
                 OnPropertyChanged(nameof(NeedsStationLocation));
@@ -404,7 +421,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
                 else NotifyLocation();
                 if (Draft.Id == 0 && !completed) ApplyReports();
                 UpdateTiming();
-                Status = Text("PreferencesSaved");
+                StatusKey = "PreferencesSaved";
             });
         }
         finally { Busy = false; }
@@ -436,21 +453,26 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var time) ? time : null;
 
     [RelayCommand(CanExecute = nameof(CanSave))]
-    private async Task SaveAsync()
+    private async Task SaveAsync() => await SaveContactAsync(exiting: false);
+
+    public Task<bool> SaveForExitAsync() => SaveContactAsync(exiting: true);
+
+    private async Task<bool> SaveContactAsync(bool exiting)
     {
+        if (Busy || completed) return false;
         InvalidCallsign = !RadioInput.IsCallsign(Draft.Callsign);
         InvalidFrequency = QsoRules.BandFor(Draft.Frequency).Length == 0;
         InvalidMode = Draft.Mode.Trim().Length is 0 or > 24;
         if (InvalidCallsign || InvalidFrequency || InvalidMode || InvalidPower || HasInputErrors?.Invoke() == true)
         {
-            Status = Text("Fix");
-            return;
+            StatusKey = "Fix";
+            return false;
         }
         ResolveCurrentCall(Draft.Callsign);
         if (LocationError.Length > 0)
         {
-            Status = Text("Fix");
-            return;
+            StatusKey = "Fix";
+            return false;
         }
         var contact = Draft with { };
         if (contact.Id == 0)
@@ -458,7 +480,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
             contact.StationLatitude = preferences.Station.Latitude;
             contact.StationLongitude = preferences.Station.Longitude;
         }
-        if (timing is null) return;
+        if (timing is null) return false;
         if (!timing.HasStarted) timing.Begin();
         timing.Start = Parse(StartText);
         timing.End = Parse(EndText);
@@ -466,17 +488,18 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
             (!EndLocked && EndText.Length > 0 && timing.End is null) || !timing.Apply(contact))
         {
             InvalidTimestamp = true;
-            Status = Text("TimestampInvalid");
-            return;
+            StatusKey = "TimestampInvalid";
+            return false;
         }
         InvalidTimestamp = false;
         if (!QsoRules.Normalize(contact))
         {
-            Status = Text("Invalid");
-            return;
+            StatusKey = "Invalid";
+            return false;
         }
-        Status = Text("Saving");
+        StatusKey = "Saving";
         Busy = true;
+        var saved = false;
         try
         {
             await GuardAsync(async () =>
@@ -496,6 +519,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
                     }
                     await db.SaveChangesAsync();
                 });
+                saved = true;
                 timing.Finish();
                 preferences = preferences.Remember(contact);
                 if (Selected?.Id == contact.Id) SelectContact(contact with { });
@@ -503,7 +527,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
                 completed = true;
                 OnPropertyChanged(nameof(CanEditDraft));
                 var notification = "Saved";
-                if (preferences.QuickLogging)
+                if (preferences.QuickLogging && !exiting)
                     ResetDraft(waiting: true);
                 try { await PersistPreferencesAsync(preferences); }
                 catch (Exception error)
@@ -513,15 +537,16 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
                 }
                 await RefreshRecentAsync();
                 await QueryAsync();
-                Status = Text(notification);
+                StatusKey = notification;
             }, "SaveFailed");
         }
         finally
         {
             Busy = false;
-            if (Page is 0 or 1 && timing is { HasStarted: false } && preferences.QuickLogging)
+            if (!exiting && Page is 0 or 1 && timing is { HasStarted: false } && preferences.QuickLogging)
                 FocusCallsign?.Invoke();
         }
+        return saved;
     }
 
     [RelayCommand(CanExecute = nameof(CanEdit))]
@@ -545,7 +570,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
                     ResetDraft(waiting: true);
                 if (Selected?.Id == contact.Id) ClearMapSelection();
                 QueueHistory(Draft.Callsign);
-                Status = Text("Deleted");
+                StatusKey = "Deleted";
                 await RefreshRecentAsync();
                 offset = 0;
                 await QueryAsync();
@@ -695,14 +720,14 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
         catch (OperationCanceledException) { }
         catch (DbUpdateException error) when (error.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
         {
-            Status = Text("Duplicate");
+            StatusKey = "Duplicate";
         }
         catch (Exception error)
         {
             Log.Error(error, "Logbook operation failed");
-            Status = Text(failureKey);
+            StatusKey = failureKey;
         }
     }
 
-    private static string Text(string key) => (string)Application.Current.FindResource(key);
+    private static string Text(string key) => Localization.Text(key);
 }

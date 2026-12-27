@@ -105,12 +105,12 @@ internal static class GeoTheme
         }
 
         BindNative("InputBackgroundBrush", "TextControlBackground", "TextControlBackgroundFocused", "ComboBoxBackground", "ComboBoxBackgroundFocused", "ControlFillColorInputActiveBrush");
-        BindNative("ElevatedSurfaceBrush", "ButtonBackground", "AcrylicBackgroundFillColorDefaultBrush", "SolidBackgroundFillColorQuarternaryBrush", "FlyoutBackground", "CalendarViewBackground");
+        BindNative("ElevatedSurfaceBrush", "ButtonBackground", "AcrylicBackgroundFillColorDefaultBrush", "SolidBackgroundFillColorQuarternaryBrush", "FlyoutBackground", "CalendarViewBackground", "ContextMenuBackground", "ToolTipBackground");
         BindNative("SurfaceBrush", "ButtonBackgroundDisabled", "ControlFillColorDisabledBrush", "TextControlBackgroundDisabled", "ComboBoxBackgroundDisabled");
-        BindNative("PrimaryTextBrush", "TextFillColorPrimaryBrush", "TextControlForeground", "ComboBoxForeground", "ButtonForeground", "ButtonForegroundPointerOver", "CalendarViewForeground", "CalendarViewNavigationButtonForeground");
+        BindNative("PrimaryTextBrush", "TextFillColorPrimaryBrush", "TextControlForeground", "ComboBoxForeground", "ButtonForeground", "ButtonForegroundPointerOver", "CalendarViewForeground", "CalendarViewNavigationButtonForeground", "ContextMenuForeground", "ToolTipForeground");
         BindNative("SecondaryTextBrush", "TextFillColorSecondaryBrush", "TextFillColorTertiaryBrush", "TextControlPlaceholderForeground", "TextPlaceholderColorBrush", "ButtonForegroundPressed");
         BindNative("DisabledBrush", "TextFillColorDisabledBrush", "ButtonForegroundDisabled", "TextControlForegroundDisabled", "ComboBoxForegroundDisabled");
-        BindNative("BorderBrush", "ControlStrokeColorDefaultBrush", "ControlStrokeColorSecondaryBrush", "TextControlElevationBorderBrush", "ControlElevationBorderBrush", "CalendarViewBorderBrush");
+        BindNative("BorderBrush", "ControlStrokeColorDefaultBrush", "ControlStrokeColorSecondaryBrush", "TextControlElevationBorderBrush", "ControlElevationBorderBrush", "CalendarViewBorderBrush", "ContextMenuBorderBrush", "ToolTipBorderBrush");
         BindNative("AccentBrush", "TextControlFocusedBorderBrush", "KeyboardFocusBorderColorBrush");
         BindNative("HoverBrush", "ButtonBackgroundPointerOver", "ComboBoxBackgroundPointerOver", "TextControlBackgroundPointerOver", "ControlFillColorSecondaryBrush", "SubtleFillColorSecondaryBrush", "CalendarViewItemBackgroundPointerOver");
         BindNative("SelectedBrush", "ButtonBackgroundPressed", "ComboBoxItemBackgroundSelected", "ControlFillColorTertiaryBrush", "CalendarViewSelectedBackground", "CalendarViewSelectedBackgroundPointerOver");

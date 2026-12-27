@@ -9,7 +9,9 @@
   <ItemGroup>
     <None Include="../GeoQSO.App/Themes/Dark.xaml;../GeoQSO.App/Themes/Light.xaml"
           Link="Themes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../GeoQSO.App/Strings.*.xaml;../GeoQSO.App/MainWindow.xaml"
+    <None Include="../GeoQSO.App/Strings.*.xaml;../GeoQSO.App/MainWindow.xaml;../GeoQSO.App/WorldMapView.xaml;
+                   ../GeoQSO.App/Logbook*.cs;../GeoQSO.App/StationEditor.cs;../GeoQSO.App/LocalizedDialog.cs;
+                   ../GeoQSO.App/WindowChromeLabels.cs;../GeoQSO.App/WorldMapView.xaml.cs;../GeoQSO.App/MainWindow.xaml.cs"
           Link="LocalizationFiles/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../GeoQSO.App/Assets/Flags/ge.png;../GeoQSO.App/Assets/Flags/us.png;../GeoQSO.App/Assets/Flags/es.png;../GeoQSO.App/Assets/Flags/at.png"
           Link="Flags/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

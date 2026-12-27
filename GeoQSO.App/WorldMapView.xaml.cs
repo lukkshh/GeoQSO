@@ -23,7 +23,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
         "PathDistance", "MilesSymbol", "KilometersSymbol", "BearingShort", "Frequency", "Edit",
         "StationLocation", "MapPickHelp", "Unknown", "CountryApproximation", "GridLocator",
         "OnlineDirectory", "Manual", "Unspecified", "EntityLevel", "GridCell", "ReportedCoordinates",
-        "Previous", "Next", "MapSameLocation", "Direction0", "Direction1", "Direction2", "Direction3", "Direction4", "Direction5", "Direction6", "Direction7"
+        "Previous", "Next", "MapSameLocation", "Close", "Direction0", "Direction1", "Direction2", "Direction3", "Direction4", "Direction5", "Direction6", "Direction7"
     ];
 
     private readonly LogbookViewModel model;
@@ -38,6 +38,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
     private bool disposed;
     private bool failed;
     private bool configurationDirty = true;
+    private bool localizationDirty = true;
     private bool stateDirty = true;
     private bool selectionDirty = true;
     private bool measurementDirty = true;
@@ -62,6 +63,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
         model.PropertyChanged += ModelChanged;
         model.MapConfigurationChanged += ConfigurationChanged;
         GeoTheme.Changed += ConfigurationChanged;
+        Localization.Changed += LanguageChanged;
         Loaded += async (_, _) =>
         {
             if (visible && !ready) await InitializeBrowserAsync();
@@ -159,7 +161,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
             case "ready":
                 ready = true;
                 failed = false;
-                configurationDirty = stateDirty = selectionDirty = measurementDirty = true;
+                localizationDirty = configurationDirty = stateDirty = selectionDirty = measurementDirty = true;
                 historyKey = null;
                 ShowStatus();
                 Schedule();
@@ -264,6 +266,13 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
         Schedule();
     }
 
+    private void LanguageChanged()
+    {
+        localizationDirty = stateDirty = measurementDirty = true;
+        ShowStatus();
+        Schedule();
+    }
+
     private void Schedule()
     {
         if (!ready || !visible || disposed) return;
@@ -276,14 +285,18 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
     {
         if (!ready || !visible || disposed) return;
         var options = model.WithMapViewport(model.MapOptions);
+        if (localizationDirty)
+        {
+            localizationDirty = false;
+            Send(new { kind = "localization", language = Localization.Culture.Name,
+                labels = LabelKeys.ToDictionary(key => key, Localization.Text) });
+        }
         if (configurationDirty)
         {
             configurationDirty = false;
-            var labels = LabelKeys.ToDictionary(key => key, Localization.Text);
             Send(new
             {
-                kind = "configuration", dark = model.MapIsDark, language = System.Globalization.CultureInfo.CurrentUICulture.Name,
-                labels, options = new
+                kind = "configuration", dark = model.MapIsDark, options = new
                 {
                     options.Layer, options.AutoCenter, options.ShowLines, options.Cluster, options.Contacts,
                     options.Center, options.Zoom, options.CustomTileUrl, options.CustomAttribution, miles = model.MapStation.UseMiles
@@ -405,7 +418,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
         if ((mapFeatures & 4) != 0) present.Add(Localization.Text("MapSelected"));
         if ((mapFeatures & 8) != 0) present.Add(Localization.Text("MapPaths"));
         System.Windows.Automation.AutomationProperties.SetHelpText(MapStatus, string.Join(" · ", present));
-        MappedCount.Text = ready ? $"{Localization.Text("MapMappedCount")} {mappedCount:N0}" : "";
+        MappedCount.Text = ready ? $"{Localization.Text("MapMappedCount")} {mappedCount.ToString("N0", Localization.Culture)}" : "";
         MapRetry.Visibility = failed || tilesUnavailable ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -449,6 +462,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
         model.PropertyChanged -= ModelChanged;
         model.MapConfigurationChanged -= ConfigurationChanged;
         GeoTheme.Changed -= ConfigurationChanged;
+        Localization.Changed -= LanguageChanged;
         Browser.Dispose();
     }
 }

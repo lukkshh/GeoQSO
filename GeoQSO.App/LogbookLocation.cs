@@ -11,7 +11,8 @@ public partial class LogbookViewModel
     private GeoPoint? directoryPoint;
     private string directoryName = "";
     private string directoryQth = "";
-    [ObservableProperty] private string directoryStatus = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(DirectoryStatus))] private string directoryStatusKey = "";
+    public string DirectoryStatus => Text(DirectoryStatusKey);
     private bool lookupPending;
     private bool loadingLocation;
     private bool changedLocation;
@@ -20,7 +21,8 @@ public partial class LogbookViewModel
     [ObservableProperty] private string remoteLatitude = "";
     [ObservableProperty] private string remoteLongitude = "";
     [ObservableProperty] private string remoteGrid = "";
-    [ObservableProperty] private string locationError = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(LocationError))] private string locationErrorKey = "";
+    public string LocationError => Text(LocationErrorKey);
 
     public string CountryName => currentEntity is { } entity && entity.Country == Draft.Country
         ? entity.DisplayName(preferences.Language) : Draft.Country;
@@ -64,13 +66,13 @@ public partial class LogbookViewModel
         currentEntity = null;
         directoryPoint = contact.LocationSource == LocationSource.OnlineDirectory
             ? GeoPoint.Create(contact.Latitude, contact.Longitude) : null;
-        directoryName = directoryQth = DirectoryStatus = "";
+        directoryName = directoryQth = DirectoryStatusKey = "";
         lookupPending = false;
         changedLocation = false;
         RemoteLatitude = CoordinateText(contact.Latitude);
         RemoteLongitude = CoordinateText(contact.Longitude);
         RemoteGrid = contact.Grid;
-        LocationError = "";
+        LocationErrorKey = "";
         loadingLocation = false;
         NotifyLocation();
     }
@@ -93,7 +95,7 @@ public partial class LogbookViewModel
         }
         if (Draft.OperatorName == directoryName) Draft.OperatorName = "";
         if (Draft.Qth == directoryQth) Draft.Qth = "";
-        directoryName = directoryQth = DirectoryStatus = "";
+        directoryName = directoryQth = DirectoryStatusKey = "";
         directoryPoint = null;
         currentEntity = null;
         Draft.EntityPrefix = Draft.FlagCode = Draft.Continent = "";
@@ -164,7 +166,7 @@ public partial class LogbookViewModel
         {
             destination = RadioInput.TryDecimal(RemoteLatitude, out var lat) &&
                 RadioInput.TryDecimal(RemoteLongitude, out var lon) ? GeoPoint.Create(lat, lon) : null;
-            LocationError = destination.HasValue ? "" : Text("StationLocationInvalid");
+            LocationErrorKey = destination.HasValue ? "" : "StationLocationInvalid";
             Draft.Latitude = destination?.Latitude;
             Draft.Longitude = destination?.Longitude;
         }
@@ -175,7 +177,7 @@ public partial class LogbookViewModel
             Draft.LocationSource = gridPoint.HasValue ? LocationSource.GridLocator :
                 directoryPoint.HasValue ? LocationSource.OnlineDirectory :
                 destination.HasValue ? LocationSource.CountryApproximation : LocationSource.Unknown;
-            LocationError = Draft.Grid.Length > 0 && !gridPoint.HasValue ? Text("StationLocationInvalid") : "";
+            LocationErrorKey = Draft.Grid.Length > 0 && !gridPoint.HasValue ? "StationLocationInvalid" : "";
             SetCoordinates(destination);
         }
         var path = RadioPath.Between(preferences.Station.Location, destination);
@@ -222,7 +224,7 @@ public partial class LogbookViewModel
         {
             Log.Warning("Directory lookup failed with {FailureType}", error.GetType().Name);
             if (!token.IsCancellationRequested && original == Draft && Draft.Callsign == call)
-                DirectoryStatus = Text("DirectoryUnavailable");
+                DirectoryStatusKey = "DirectoryUnavailable";
         }
     }
 
