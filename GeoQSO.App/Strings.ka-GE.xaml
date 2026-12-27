@@ -180,4 +180,12 @@
   <s:String x:Key="Filters">ფილტრები</s:String>
   <s:String x:Key="PowerInvalid">შეიყვანეთ სიმძლავრე 0-დან 1 000 000 ვტ-მდე.</s:String>
   <s:String x:Key="EditorPane">კავშირის რედაქტორი</s:String>
+  <s:String x:Key="AboutTitle">პროგრამის შესახებ</s:String>
+  <s:String x:Key="AboutDescription">თავისუფალი და ღია კოდის პროგრამა სამოყვარულო რადიოკავშირების აღრიცხვისა და სადგურის მართვისთვის.</s:String>
+  <s:String x:Key="AboutDeveloper">დეველოპერი: ლუკა შველიძე</s:String>
+  <s:String x:Key="AboutOrigin">შექმნილია საქართველოში.</s:String>
+  <s:String x:Key="AboutLicense">ლიცენზია: MIT</s:String>
+  <s:String x:Key="AboutCopyright">საავტორო უფლება (c) 2026 ლუკა შველიძე.</s:String>
+  <s:String x:Key="AboutThirdParty">მესამე მხარის ლიცენზიები</s:String>
+  <s:String x:Key="AboutThirdPartySummary">Leaflet (BSD 2-Clause), Leaflet.markercluster (MIT), Natural Earth და სახელმწიფო დროშების დიზაინი (საზოგადოებრივი საკუთრება). Big CTY-ის, Unicode CLDR-ის, რუკის მომწოდებლების, WebView2-ისა და ლიცენზიების შესახებ იხილეთ თანდართული THIRD-PARTY-NOTICES.md.</s:String>
 </ResourceDictionary>

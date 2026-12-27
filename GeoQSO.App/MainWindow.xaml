@@ -2,20 +2,11 @@
  xmlns:local="clr-namespace:GeoQSO.App" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
  xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
  Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}"
- Title="GeoQSO" Width="1200" Height="800" MinWidth="500" MinHeight="365" Icon="Assets/GeoQSO.ico" ExtendsContentIntoTitleBar="True" FontFamily="Segoe UI, Sylfaen">
+ Title="GeoQSO" Width="1200" Height="800" MinWidth="500" MinHeight="365" Icon="pack://application:,,,/Assets/Branding/GeoQSO.ico" ExtendsContentIntoTitleBar="True" FontFamily="Segoe UI, Sylfaen">
  <ui:FluentWindow.Resources>
   <BooleanToVisibilityConverter x:Key="VisibleWhenTrue"/>
   <local:FlagImageConverter x:Key="FlagImage"/>
-  <DrawingImage x:Key="GeoQsoLogo">
-   <DrawingImage.Drawing>
-    <DrawingGroup>
-     <GeometryDrawing Brush="#333333" Geometry="M0,0 H32 V32 H0 Z"/>
-     <GeometryDrawing Geometry="M8,13 A11,11 0 0 1 24,13 M11,17 A7,7 0 0 1 21,17 M14,21 A3,3 0 0 1 18,21 M16,23 V27">
-      <GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="2" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
-     </GeometryDrawing>
-    </DrawingGroup>
-   </DrawingImage.Drawing>
-  </DrawingImage>
+  <BitmapImage x:Key="GeoQsoLogo" UriSource="pack://application:,,,/Assets/Branding/GeoQSO-1024.png"/>
   <Style x:Key="FieldLabel" TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
    <Setter Property="ContentTemplate">
     <Setter.Value><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></Setter.Value>
@@ -54,9 +45,9 @@
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Grid Background="{DynamicResource SidebarBackgroundBrush}">
    <ui:TitleBar Title="GeoQSO" Margin="47,0,0,0">
-    <ui:TitleBar.Icon><ui:ImageIcon Source="{StaticResource GeoQsoLogo}"/></ui:TitleBar.Icon>
+    <ui:TitleBar.Icon><ui:ImageIcon Source="{StaticResource GeoQsoLogo}" RenderOptions.BitmapScalingMode="HighQuality"/></ui:TitleBar.Icon>
    </ui:TitleBar>
-   <ui:Button x:Name="SidebarToggle" Command="{Binding ToggleSidebarCommand}" HorizontalAlignment="Left"
+   <ui:Button Cursor="Hand" x:Name="SidebarToggle" Command="{Binding ToggleSidebarCommand}" HorizontalAlignment="Left"
        PreviewMouseLeftButtonDown="RememberSidebarFocus" Click="RestoreSidebarFocus"
        VerticalAlignment="Center" Padding="7" Margin="7,0,0,0" ToolTip="{DynamicResource SidebarToggleLabel}"
        AutomationProperties.Name="{DynamicResource SidebarToggleLabel}" shell:WindowChrome.IsHitTestVisibleInChrome="True">
@@ -75,16 +66,31 @@
       <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding SidebarWidth}"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <Border Background="{DynamicResource SidebarBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" Padding="5,8">
        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-        <StackPanel IsItemsHost="True" VerticalAlignment="Top" KeyboardNavigation.TabNavigation="Once"/>
+        <StackPanel>
+         <Grid Margin="0,0,0,8" Height="36" ToolTip="GeoQSO">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Image x:Name="SidebarLogo" Source="{StaticResource GeoQsoLogo}" Width="28" Height="28" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                 AutomationProperties.Name="GeoQSO"/>
+          <TextBlock x:Name="SidebarBrandName" Grid.Column="1" Text="GeoQSO" VerticalAlignment="Center" FontWeight="SemiBold"/>
+         </Grid>
+         <StackPanel IsItemsHost="True" VerticalAlignment="Top" KeyboardNavigation.TabNavigation="Once"/>
+        </StackPanel>
        </ScrollViewer>
       </Border>
       <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Column="1" Content="{TemplateBinding SelectedContent}"
        ContentTemplate="{TemplateBinding SelectedContentTemplate}"/>
      </Grid>
+     <ControlTemplate.Triggers>
+      <DataTrigger Binding="{Binding SidebarIconsOnly}" Value="True">
+       <Setter TargetName="SidebarLogo" Property="Grid.ColumnSpan" Value="2"/>
+       <Setter TargetName="SidebarBrandName" Property="Visibility" Value="Collapsed"/>
+      </DataTrigger>
+     </ControlTemplate.Triggers>
     </ControlTemplate>
    </TabControl.Template>
    <TabControl.ItemContainerStyle>
     <Style TargetType="TabItem">
+     <Setter Property="Cursor" Value="Hand"/>
      <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
      <Setter Property="AutomationProperties.Name" Value="{Binding Header, RelativeSource={RelativeSource Self}}"/>
      <Setter Property="ToolTip" Value="{Binding Header, RelativeSource={RelativeSource Self}}"/>
@@ -135,8 +141,8 @@
        
       </WrapPanel>
       <WrapPanel Margin="0,0,0,4">
-       <Button x:Name="DashboardNewQso" Content="{DynamicResource NewQso}" Command="{Binding NewDashboardCommand}" Margin="0,0,6,0"/>
-       <Button x:Name="CompactPaneToggle" Content="{DynamicResource WorldMap}" Click="ToggleCompactPane" Visibility="Collapsed"/>
+       <Button Cursor="Hand" x:Name="DashboardNewQso" Content="{DynamicResource NewQso}" Command="{Binding NewDashboardCommand}" Margin="0,0,6,0"/>
+       <Button Cursor="Hand" x:Name="CompactPaneToggle" Content="{DynamicResource WorldMap}" Click="ToggleCompactPane" Visibility="Collapsed"/>
       </WrapPanel>
      </StackPanel>
      <Grid x:Name="DashboardUpperPanel" Grid.Row="1">
@@ -156,9 +162,9 @@
      <WrapPanel Margin="0,4,0,3">
       <StackPanel Margin="0,0,8,5"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource SearchAll}" Padding="0,0,0,3" Target="{Binding ElementName=DashboardSearch}"/>
        <StackPanel Orientation="Horizontal"><TextBox x:Name="DashboardSearch" Width="152" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
-        <Button Content="{DynamicResource ClearSearch}" Command="{Binding ClearSearchCommand}" Margin="4,0,0,0"/></StackPanel>
+        <Button Cursor="Hand" Content="{DynamicResource ClearSearch}" Command="{Binding ClearSearchCommand}" Margin="4,0,0,0"/></StackPanel>
       </StackPanel>
-      <Button x:Name="CompactFilters" Content="{DynamicResource Filters}" Click="ToggleCompactFilters" Visibility="Collapsed" VerticalAlignment="Bottom" Margin="0,0,5,5"/>
+      <Button Cursor="Hand" x:Name="CompactFilters" Content="{DynamicResource Filters}" Click="ToggleCompactFilters" Visibility="Collapsed" VerticalAlignment="Bottom" Margin="0,0,5,5"/>
       <WrapPanel x:Name="DashboardFilterFields" MaxWidth="{Binding ActualWidth, ElementName=DashboardLayout}">
       <StackPanel Margin="0,0,8,5"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Country}" Padding="0,0,0,3" Target="{Binding ElementName=DashboardCountry}"/><TextBox x:Name="DashboardCountry" Width="104" Text="{Binding Country, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
       <StackPanel Margin="0,0,8,5"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Band}" Padding="0,0,0,3" Target="{Binding ElementName=DashboardBand}"/><TextBox x:Name="DashboardBand" Width="68" Text="{Binding Band, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
@@ -174,10 +180,10 @@
         </Style></TextBlock.Style>
        </TextBlock>
        <TextBlock x:Name="DashboardCount" Text="{Binding DashboardCount}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-       <Button Content="{DynamicResource Previous}" Command="{Binding PreviousCommand}" Margin="0,0,4,0"/>
-       <Button Content="{DynamicResource Next}" Command="{Binding NextCommand}" Margin="0,0,10,0"/>
-       <Button x:Name="DashboardEdit" Content="{DynamicResource Edit}" Command="{Binding EditCommand}" Margin="0,0,4,0"/>
-       <Button x:Name="DashboardDelete" Content="{DynamicResource Delete}" Command="{Binding DeleteCommand}"/>
+       <Button Cursor="Hand" Content="{DynamicResource Previous}" Command="{Binding PreviousCommand}" Margin="0,0,4,0"/>
+       <Button Cursor="Hand" Content="{DynamicResource Next}" Command="{Binding NextCommand}" Margin="0,0,10,0"/>
+       <Button Cursor="Hand" x:Name="DashboardEdit" Content="{DynamicResource Edit}" Command="{Binding EditCommand}" Margin="0,0,4,0"/>
+       <Button Cursor="Hand" x:Name="DashboardDelete" Content="{DynamicResource Delete}" Command="{Binding DeleteCommand}"/>
       </WrapPanel>
      </StackPanel>
      <Grid x:Name="DashboardResults" Grid.Row="4" ClipToBounds="True">
@@ -202,7 +208,7 @@
     <DockPanel x:Name="SharedEditor" Margin="8">
      <DockPanel.InputBindings><KeyBinding Key="Escape" Command="{Binding CancelInlineCommand}"/></DockPanel.InputBindings>
      <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-      <ui:Button x:Name="SaveContact" Appearance="Primary" Command="{Binding SaveCommand}" Margin="0,0,8,0">
+      <ui:Button Cursor="Hand" x:Name="SaveContact" Appearance="Primary" Command="{Binding SaveCommand}" Margin="0,0,8,0">
        <ui:Button.Style>
         <Style TargetType="ui:Button" BasedOn="{StaticResource GeoQsoPrimaryButton}">
          <Setter Property="Content" Value="{DynamicResource Save}"/>
@@ -212,7 +218,7 @@
         </Style>
        </ui:Button.Style>
       </ui:Button>
-      <Button Content="{DynamicResource NewQso}" Command="{Binding NewCommand}"/>
+      <Button Cursor="Hand" Content="{DynamicResource NewQso}" Command="{Binding NewCommand}"/>
      </WrapPanel>
      <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel>
@@ -242,7 +248,7 @@
        </StackPanel>
        <UniformGrid x:Name="EditorFields" Columns="3">
         <StackPanel Margin="0,0,10,8"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource StartUtc}" Target="{Binding ElementName=FieldStartUtc}"/><DockPanel>
-         <ui:Button DockPanel.Dock="Right" Padding="5" Margin="4,0,0,0" ToolTip="{Binding StartHint}"
+         <ui:Button Cursor="Hand" DockPanel.Dock="Right" Padding="5" Margin="4,0,0,0" ToolTip="{Binding StartHint}"
            AutomationProperties.Name="{Binding StartHint}" Command="{Binding ToggleStartCommand}">
           <ui:SymbolIcon FontSize="15">
            <ui:SymbolIcon.Style><Style TargetType="ui:SymbolIcon">
@@ -254,7 +260,7 @@
          <TextBox x:Name="FieldStartUtc" IsReadOnly="{Binding StartLocked}" Text="{Binding StartText, UpdateSourceTrigger=PropertyChanged}" />
         </DockPanel></StackPanel>
         <StackPanel Margin="0,0,10,8"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource EndUtc}" Target="{Binding ElementName=FieldEndUtc}"/><DockPanel>
-         <ui:Button DockPanel.Dock="Right" Padding="5" Margin="4,0,0,0" ToolTip="{Binding EndHint}"
+         <ui:Button Cursor="Hand" DockPanel.Dock="Right" Padding="5" Margin="4,0,0,0" ToolTip="{Binding EndHint}"
            AutomationProperties.Name="{Binding EndHint}" Command="{Binding ToggleEndCommand}">
           <ui:SymbolIcon FontSize="15">
            <ui:SymbolIcon.Style><Style TargetType="ui:SymbolIcon">
@@ -284,7 +290,7 @@
         <StackPanel Margin="0,0,10,8"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Qth}" Target="{Binding ElementName=FieldQth}"/><TextBox x:Name="FieldQth" Text="{Binding RemoteQth, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
         <StackPanel Margin="0,0,10,8"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Comments}" Target="{Binding ElementName=FieldComments}"/><TextBox x:Name="FieldComments" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="110" VerticalScrollBarVisibility="Auto" Text="{Binding Draft.Comments, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" /></StackPanel>
        </UniformGrid>
-       <WrapPanel><CheckBox Content="{DynamicResource QslSent}" IsChecked="{Binding Draft.QslSent}" Margin="0,0,15,0"/><CheckBox Content="{DynamicResource QslReceived}" IsChecked="{Binding Draft.QslReceived}"/></WrapPanel>
+       <WrapPanel><CheckBox Cursor="Hand" Content="{DynamicResource QslSent}" IsChecked="{Binding Draft.QslSent}" Margin="0,0,15,0"/><CheckBox Cursor="Hand" Content="{DynamicResource QslReceived}" IsChecked="{Binding Draft.QslReceived}"/></WrapPanel>
        </StackPanel>
        <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,12,0,6" Text="{DynamicResource History}" FontSize="17"/>
        <ContentControl Height="160"><DataGrid x:Name="HistoryGrid" ItemsSource="{Binding History}"  AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{DynamicResource StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
@@ -305,7 +311,7 @@
      <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
       <StackPanel Margin="0,0,8,5"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource SearchAll}" Padding="0,0,0,3" Target="{Binding ElementName=LogSearch}"/>
        <StackPanel Orientation="Horizontal"><TextBox x:Name="LogSearch" Width="188" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
-        <Button Content="{DynamicResource ClearSearch}" Command="{Binding ClearSearchCommand}" Margin="4,0,0,0"/></StackPanel>
+        <Button Cursor="Hand" Content="{DynamicResource ClearSearch}" Command="{Binding ClearSearchCommand}" Margin="4,0,0,0"/></StackPanel>
       </StackPanel>
       <StackPanel Margin="0,0,8,5"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Country}" Padding="0,0,0,3" Target="{Binding ElementName=LogCountry}"/><TextBox x:Name="LogCountry" Width="104" Text="{Binding Country, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
       <StackPanel Margin="0,0,8,5"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Band}" Padding="0,0,0,3" Target="{Binding ElementName=LogBand}"/><TextBox x:Name="LogBand" Width="68" Text="{Binding Band, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
@@ -314,10 +320,10 @@
       <StackPanel Margin="0,0,8,5"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource To}" Padding="0,0,0,3" Target="{Binding ElementName=LogTo}"/><DatePicker x:Name="LogTo" SelectedDate="{Binding To}"/></StackPanel>
      </WrapPanel>
      <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-      <Button Content="{DynamicResource Previous}" Command="{Binding PreviousCommand}" Margin="0,0,8,0"/>
-      <Button Content="{DynamicResource Next}" Command="{Binding NextCommand}" Margin="0,0,16,0"/>
-      <Button x:Name="EditContact" Content="{DynamicResource Edit}" Command="{Binding EditCommand}" Margin="0,0,8,0"/>
-      <Button x:Name="DeleteContact" Content="{DynamicResource Delete}" Command="{Binding DeleteCommand}"/>
+      <Button Cursor="Hand" Content="{DynamicResource Previous}" Command="{Binding PreviousCommand}" Margin="0,0,8,0"/>
+      <Button Cursor="Hand" Content="{DynamicResource Next}" Command="{Binding NextCommand}" Margin="0,0,16,0"/>
+      <Button Cursor="Hand" x:Name="EditContact" Content="{DynamicResource Edit}" Command="{Binding EditCommand}" Margin="0,0,8,0"/>
+      <Button Cursor="Hand" x:Name="DeleteContact" Content="{DynamicResource Delete}" Command="{Binding DeleteCommand}"/>
      </WrapPanel>
      <Grid>
      <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" Text="{DynamicResource EmptyLogbook}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Panel.ZIndex="1" Margin="8,32,8,0" IsHitTestVisible="False">
@@ -346,22 +352,22 @@
      <StackPanel x:Name="SettingsContent" Margin="12" MaxWidth="940">
       <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" Text="{DynamicResource Settings}" FontSize="24" Margin="0,0,0,12"/>
       <Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Language}" Target="{Binding ElementName=LanguageSelector}"/>
-      <ComboBox x:Name="LanguageSelector" SelectedValuePath="Tag" SelectedValue="{Binding SelectedLanguage}" Margin="0,0,0,10">
+      <ComboBox Cursor="Hand" x:Name="LanguageSelector" SelectedValuePath="Tag" SelectedValue="{Binding SelectedLanguage}" Margin="0,0,0,10">
        <ComboBoxItem Tag="ka-GE" Content="ქართული"/><ComboBoxItem Tag="en-US" Content="English"/><ComboBoxItem Tag="ru-RU" Content="Русский"/>
       </ComboBox>
-      <CheckBox Content="{DynamicResource QuickLogging}" IsChecked="{Binding QuickLogging}" Margin="0,0,0,8"/>
-      <CheckBox Content="{DynamicResource ShowLocal}" IsChecked="{Binding ShowLocalTime}" Margin="0,0,0,8"/>
+      <CheckBox Cursor="Hand" Content="{DynamicResource QuickLogging}" IsChecked="{Binding QuickLogging}" Margin="0,0,0,8"/>
+      <CheckBox Cursor="Hand" Content="{DynamicResource ShowLocal}" IsChecked="{Binding ShowLocalTime}" Margin="0,0,0,8"/>
       <Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource DigitalReport}" Target="{Binding ElementName=DigitalReportField}"/>
       <TextBox x:Name="DigitalReportField" Text="{Binding DigitalReport, UpdateSourceTrigger=PropertyChanged}" MaxLength="12" Margin="0,0,0,12"/>
       <Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Theme}" Target="{Binding ElementName=ThemeSelector}"/>
-      <ComboBox x:Name="ThemeSelector" SelectedValuePath="Tag" SelectedValue="{Binding Theme}" IsEnabled="{Binding ThemeChangeAllowed}" Width="220" HorizontalAlignment="Left">
+      <ComboBox Cursor="Hand" x:Name="ThemeSelector" SelectedValuePath="Tag" SelectedValue="{Binding Theme}" IsEnabled="{Binding ThemeChangeAllowed}" Width="220" HorizontalAlignment="Left">
        <ComboBoxItem Tag="System" Content="{DynamicResource SystemTheme}"/><ComboBoxItem Tag="Dark" Content="{DynamicResource Dark}"/><ComboBoxItem Tag="Light" Content="{DynamicResource Light}"/>
       </ComboBox>
       <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" Text="{DynamicResource DirectoryProvider}" FontSize="18" Margin="0,14,0,6"/>
       <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" Text="{DynamicResource DirectoryDisclosure}" TextWrapping="Wrap" Margin="0,0,0,6"/>
       <UniformGrid Columns="3" Tag="ResponsiveSettings">
        <StackPanel Margin="0,0,8,0"><Label MinHeight="40" VerticalContentAlignment="Bottom" Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource DirectoryProvider}" Target="{Binding ElementName=DirectoryChoice}"/>
-        <ComboBox x:Name="DirectoryChoice" SelectedValuePath="Tag" SelectedValue="{Binding DirectoryProvider}">
+        <ComboBox Cursor="Hand" x:Name="DirectoryChoice" SelectedValuePath="Tag" SelectedValue="{Binding DirectoryProvider}">
          <ComboBoxItem Tag="Offline" Content="{DynamicResource OfflineOnly}"/><ComboBoxItem Tag="HamQTH" Content="HamQTH"/><ComboBoxItem Tag="QRZ" Content="QRZ"/>
         </ComboBox>
        </StackPanel>
@@ -372,7 +378,7 @@
        <ui:SymbolIcon Symbol="Location24" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="18" Margin="0,0,8,0"/>
        <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" Text="{DynamicResource MyStation}" FontSize="21"/>
       </StackPanel>
-      <Button x:Name="OpenStationPicker" Content="{DynamicResource MapSelectLocation}" Command="{Binding StartStationPickerCommand}" HorizontalAlignment="Left"/>
+      <Button Cursor="Hand" x:Name="OpenStationPicker" Content="{DynamicResource MapSelectLocation}" Command="{Binding StartStationPickerCommand}" HorizontalAlignment="Left"/>
       <TextBlock Foreground="{DynamicResource SecondaryTextBrush}" Text="{DynamicResource MapCustomHint}" TextWrapping="Wrap" Margin="0,10,0,4"/>
       <UniformGrid Columns="2" Tag="ResponsiveSettingsPair">
        <StackPanel Margin="0,0,8,0"><Label Style="{StaticResource FieldLabel}" Content="{DynamicResource MapTileUrl}" Target="{Binding ElementName=TileTemplate}"/>
@@ -382,7 +388,7 @@
         <TextBox x:Name="TileCredit" MaxLength="240" Text="{Binding MapTileCredit, UpdateSourceTrigger=PropertyChanged}"/>
        </StackPanel>
       </UniformGrid>
-      <Button Content="{DynamicResource MapSaveProvider}" Command="{Binding SaveMapProviderCommand}" HorizontalAlignment="Left" Margin="0,5,0,8"/>
+      <Button Cursor="Hand" Content="{DynamicResource MapSaveProvider}" Command="{Binding SaveMapProviderCommand}" HorizontalAlignment="Left" Margin="0,5,0,8"/>
       <UniformGrid Columns="3" Tag="ResponsiveSettings">
        <StackPanel Margin="0,0,10,6"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Callsign}" Target="{Binding ElementName=StationCallsign}"/><TextBox x:Name="StationCallsign" Text="{Binding Station.Callsign, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
        <StackPanel Margin="0,0,10,6"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource OperatorName}" Target="{Binding ElementName=StationOperatorName}"/><TextBox x:Name="StationOperatorName" Text="{Binding Station.OperatorName, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
@@ -403,16 +409,16 @@
        <StackPanel Margin="0,0,10,6"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource DefaultFrequency}" Target="{Binding ElementName=StationFrequency}"/><TextBox x:Name="StationFrequency" Text="{Binding Station.Frequency, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
        <StackPanel Margin="0,0,10,6"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource DefaultMode}" Target="{Binding ElementName=StationMode}"/><TextBox x:Name="StationMode" Text="{Binding Station.Mode, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
        <StackPanel Margin="0,0,10,6"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource TimeZone}" Target="{Binding ElementName=StationZone}"/>
-        <ComboBox x:Name="StationZone" ItemsSource="{Binding Station.TimeZones}" DisplayMemberPath="DisplayName" SelectedValuePath="Id" SelectedValue="{Binding Station.TimeZoneId}"/>
+        <ComboBox Cursor="Hand" x:Name="StationZone" ItemsSource="{Binding Station.TimeZones}" DisplayMemberPath="DisplayName" SelectedValuePath="Id" SelectedValue="{Binding Station.TimeZoneId}"/>
        </StackPanel>
-       <StackPanel Margin="0,0,10,6"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource DistanceUnits}"/><CheckBox Content="{DynamicResource UseMiles}" IsChecked="{Binding Station.UseMiles}"/></StackPanel>
+       <StackPanel Margin="0,0,10,6"><Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource DistanceUnits}"/><CheckBox Cursor="Hand" Content="{DynamicResource UseMiles}" IsChecked="{Binding Station.UseMiles}"/></StackPanel>
       </UniformGrid>
       <WrapPanel Margin="0,0,0,8">
-       <Button Content="{DynamicResource GridToCoordinates}" Command="{Binding Station.GridToCoordinatesCommand}" Margin="0,0,6,0"/>
-       <Button Content="{DynamicResource CoordinatesToGrid}" Command="{Binding Station.CoordinatesToGridCommand}"/>
+       <Button Cursor="Hand" Content="{DynamicResource GridToCoordinates}" Command="{Binding Station.GridToCoordinatesCommand}" Margin="0,0,6,0"/>
+       <Button Cursor="Hand" Content="{DynamicResource CoordinatesToGrid}" Command="{Binding Station.CoordinatesToGridCommand}"/>
       </WrapPanel>
       <TextBlock Text="{Binding Station.Error}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}"/>
-      <ui:Button x:Name="SaveSettings" Style="{StaticResource GeoQsoPrimaryButton}" Content="{DynamicResource Apply}" Command="{Binding ApplyPreferencesCommand}" HorizontalAlignment="Left" Margin="0,8,0,12"/>
+      <ui:Button Cursor="Hand" x:Name="SaveSettings" Style="{StaticResource GeoQsoPrimaryButton}" Content="{DynamicResource Apply}" Command="{Binding ApplyPreferencesCommand}" HorizontalAlignment="Left" Margin="0,8,0,12"/>
       <TextBlock Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap">
        <Run Text="{DynamicResource AppVersionLabel}"/><Run Text=" "/><Run Text="{x:Static local:LogbookViewModel.AppVersion}"/>
       </TextBlock>
@@ -433,9 +439,9 @@
        <StackPanel Margin="0,0,6,0"><Label Style="{StaticResource FieldLabel}" Content="{DynamicResource Grid}" Target="{Binding ElementName=MapPickGrid}"/>
         <TextBox x:Name="MapPickGrid" Width="115" Text="{Binding PickGrid, UpdateSourceTrigger=PropertyChanged}"/>
        </StackPanel>
-       <Button x:Name="MapPreviewPoint" VerticalAlignment="Bottom" Content="{DynamicResource MapPreview}" Command="{Binding PreviewStationPointCommand}" Margin="0,0,5,0"/>
-       <Button x:Name="MapConfirmPoint" VerticalAlignment="Bottom" Content="{DynamicResource MapConfirmLocation}" Command="{Binding ConfirmStationPointCommand}" Margin="0,0,5,0"/>
-       <Button x:Name="MapCancelPoint" VerticalAlignment="Bottom" Content="{DynamicResource Cancel}" Command="{Binding CancelStationPickerCommand}"/>
+       <Button Cursor="Hand" x:Name="MapPreviewPoint" VerticalAlignment="Bottom" Content="{DynamicResource MapPreview}" Command="{Binding PreviewStationPointCommand}" Margin="0,0,5,0"/>
+       <Button Cursor="Hand" x:Name="MapConfirmPoint" VerticalAlignment="Bottom" Content="{DynamicResource MapConfirmLocation}" Command="{Binding ConfirmStationPointCommand}" Margin="0,0,5,0"/>
+       <Button Cursor="Hand" x:Name="MapCancelPoint" VerticalAlignment="Bottom" Content="{DynamicResource Cancel}" Command="{Binding CancelStationPickerCommand}"/>
       </WrapPanel>
       <TextBlock Text="{Binding PickError}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"/>
      </StackPanel>
@@ -461,10 +467,29 @@
       <StackPanel Margin="0,0,6,4"><Label Style="{StaticResource FieldLabel}" Content="{DynamicResource To}" Target="{Binding ElementName=WorldMapTo}"/>
        <DatePicker x:Name="WorldMapTo" SelectedDate="{Binding To}"/>
       </StackPanel>
-      <Button Content="{DynamicResource ClearSearch}" Command="{Binding ClearSearchCommand}" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+      <Button Cursor="Hand" Content="{DynamicResource ClearSearch}" Command="{Binding ClearSearchCommand}" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
      </WrapPanel>
      <ContentControl x:Name="WorldMapHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
     </DockPanel>
+   </TabItem>
+   <TabItem Header="{DynamicResource AboutTitle}" Tag="Info24">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <StackPanel Margin="24" MaxWidth="680" HorizontalAlignment="Left">
+      <Image Source="{StaticResource GeoQsoLogo}" Width="128" Height="128" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Left"
+             AutomationProperties.Name="GeoQSO"/>
+      <TextBlock Text="GeoQSO" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,4"/>
+      <TextBlock Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,12" TextWrapping="Wrap">
+       <Run Text="{DynamicResource AppVersionLabel}"/><Run Text=" "/><Run Text="{x:Static local:LogbookViewModel.AppVersion}"/>
+      </TextBlock>
+      <TextBlock Text="{DynamicResource AboutDescription}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+      <TextBlock Text="{DynamicResource AboutDeveloper}" TextWrapping="Wrap"/>
+      <TextBlock Text="{DynamicResource AboutOrigin}" TextWrapping="Wrap"/>
+      <TextBlock Text="{DynamicResource AboutLicense}" TextWrapping="Wrap"/>
+      <TextBlock Text="{DynamicResource AboutCopyright}" TextWrapping="Wrap"/>
+      <TextBlock Text="{DynamicResource AboutThirdParty}" FontWeight="SemiBold" Margin="0,18,0,4" TextWrapping="Wrap"/>
+      <TextBlock Text="{DynamicResource AboutThirdPartySummary}" TextWrapping="Wrap"/>
+     </StackPanel>
+    </ScrollViewer>
    </TabItem>
   </TabControl>
  </Grid>

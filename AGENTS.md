@@ -44,3 +44,9 @@
 - Keep the header and status visible. Provide independent scrolling for editor, settings, sidebar, dialogs and virtualized grids.
 - Fit restored window bounds to the current monitor work area. Keep profile layout preferences independent of SQLite contact records.
 - Preserve the active draft, timer, selection and map controller across sidebar and compact-layout changes. Avoid passing zero dimensions to WebView2 composition.
+
+## Official branding
+
+- Keep the approved artwork in `GeoQSO.App/Assets/Branding`. Preserve all three supplied files byte for byte, including their transparency.
+- Use `GeoQSO-1024.png` for in-app branding and `GeoQSO.ico` for the executable and native window icon. Embed both through relative project paths and WPF resources. Keep `GeoQSO-Original.png` as source artwork.
+- Use the same artwork in both neutral themes. Verify shell icons and both sidebar states when changing branding or packaging.

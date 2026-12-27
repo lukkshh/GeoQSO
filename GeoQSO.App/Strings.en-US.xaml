@@ -180,4 +180,12 @@
   <s:String x:Key="Filters">Filters</s:String>
   <s:String x:Key="PowerInvalid">Enter a power from 0 to 1,000,000 W.</s:String>
   <s:String x:Key="EditorPane">QSO editor</s:String>
+  <s:String x:Key="AboutTitle">About</s:String>
+  <s:String x:Key="AboutDescription">Free and Open Source Amateur Radio Logging and Station Management Software.</s:String>
+  <s:String x:Key="AboutDeveloper">Developer: Luka Shvelidze</s:String>
+  <s:String x:Key="AboutOrigin">Developed in Georgia.</s:String>
+  <s:String x:Key="AboutLicense">License: MIT</s:String>
+  <s:String x:Key="AboutCopyright">Copyright (c) 2026 Luka Shvelidze.</s:String>
+  <s:String x:Key="AboutThirdParty">Third-party licenses</s:String>
+  <s:String x:Key="AboutThirdPartySummary">Leaflet (BSD 2-Clause), Leaflet.markercluster (MIT), Natural Earth and national flag designs (public domain). See the included THIRD-PARTY-NOTICES.md for Big CTY, Unicode CLDR, map providers, WebView2 and license references.</s:String>
 </ResourceDictionary>

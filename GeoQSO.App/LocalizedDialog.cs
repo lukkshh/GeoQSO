@@ -44,14 +44,14 @@ internal static class LocalizedDialog
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Content = content
         });
-        var accept = new System.Windows.Controls.Button { Content = Localization.Text(confirm ? "Yes" : "Okay"), MinWidth = 76 };
+        var accept = new System.Windows.Controls.Button { Content = Localization.Text(confirm ? "Yes" : "Okay"), Cursor = System.Windows.Input.Cursors.Hand, MinWidth = 76 };
         accept.Click += (_, _) => dialog.DialogResult = true;
         buttons.Children.Add(accept);
         if (confirm)
         {
             var decline = new System.Windows.Controls.Button
             {
-                Content = Localization.Text("No"), IsCancel = true, MinWidth = 76, Margin = new Thickness(8, 0, 0, 0)
+                Content = Localization.Text("No"), IsCancel = true, Cursor = System.Windows.Input.Cursors.Hand, MinWidth = 76, Margin = new Thickness(8, 0, 0, 0)
             };
             buttons.Children.Add(decline);
             dialog.Loaded += (_, _) => decline.Focus();

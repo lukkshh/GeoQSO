@@ -35,6 +35,7 @@
   <Setter Property="Padding" Value="8,0"/>
   <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
   <Style.Triggers>
+   <Trigger Property="CanUserSort" Value="True"><Setter Property="Cursor" Value="Hand"/></Trigger>
    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
   </Style.Triggers>
  </Style>

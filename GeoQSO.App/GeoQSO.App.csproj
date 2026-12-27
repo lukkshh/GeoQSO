@@ -2,12 +2,13 @@
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <OutputType>WinExe</OutputType>
+    <AssemblyName>GeoQSO</AssemblyName>
     <UseWPF>true</UseWPF>
-    <ApplicationIcon>Assets/GeoQSO.ico</ApplicationIcon>
+    <ApplicationIcon>Assets/Branding/GeoQSO.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="Assets/GeoQSO.ico" />
+    <Resource Include="Assets/Branding/GeoQSO.ico;Assets/Branding/GeoQSO-1024.png" />
     <None Update="Map/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets/Flags/*.png" Link="Map/flags/%(Filename)%(Extension)"
       TargetPath="Map/flags/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

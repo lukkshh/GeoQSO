@@ -180,4 +180,12 @@
   <s:String x:Key="Filters">Фильтры</s:String>
   <s:String x:Key="PowerInvalid">Укажите мощность от 0 до 1 000 000 Вт.</s:String>
   <s:String x:Key="EditorPane">Редактор связи</s:String>
+  <s:String x:Key="AboutTitle">О программе</s:String>
+  <s:String x:Key="AboutDescription">Свободное программное обеспечение с открытым исходным кодом для ведения журнала любительских радиосвязей и управления радиостанцией.</s:String>
+  <s:String x:Key="AboutDeveloper">Разработчик: Лука Швелидзе</s:String>
+  <s:String x:Key="AboutOrigin">Разработано в Грузии.</s:String>
+  <s:String x:Key="AboutLicense">Лицензия: MIT</s:String>
+  <s:String x:Key="AboutCopyright">Авторские права (c) 2026 Лука Швелидзе.</s:String>
+  <s:String x:Key="AboutThirdParty">Сторонние лицензии</s:String>
+  <s:String x:Key="AboutThirdPartySummary">Leaflet (BSD 2-Clause), Leaflet.markercluster (MIT), Natural Earth и изображения государственных флагов (общественное достояние). Сведения о Big CTY, Unicode CLDR, поставщиках карт, WebView2 и ссылки на лицензии приведены в прилагаемом файле THIRD-PARTY-NOTICES.md.</s:String>
 </ResourceDictionary>
