@@ -61,8 +61,6 @@
   <s:String x:Key="ReportInvalid">ციფრული რაპორტი უნდა შეიცავდეს მაქსიმუმ 12 სიმბოლოს.</s:String>
   <s:String x:Key="Discard">შეუნახავი ცვლილებები დაიკარგება. გსურთ გაგრძელება?</s:String>
   <s:String x:Key="Cancel">გაუქმება</s:String>
-  <s:String x:Key="Yes">დიახ</s:String>
-  <s:String x:Key="No">არა</s:String>
   <s:String x:Key="StartupError">GeoQSO-მ ადგილობრივი მონაცემები ვერ გახსნა. შეამოწმეთ GeoQSO-ს საქაღალდე LocalAppData-ში.</s:String>
   <s:String x:Key="Okay">კარგი</s:String>
   <s:String x:Key="SaveEdit">ცვლილებების შენახვა</s:String>
@@ -123,7 +121,6 @@
   <s:String x:Key="SearchResults">ძებნის შედეგები</s:String>
   <s:String x:Key="NoDashboardResults">კავშირები ვერ მოიძებნა. შეცვალეთ საძიებო ტექსტი ან ფილტრები.</s:String>
   <s:String x:Key="SystemTheme">სისტემის თემა</s:String>
-  <s:String x:Key="ToggleTheme">ღია ან მუქ თემაზე გადართვა</s:String>
   <s:String x:Key="ThemeSaveFailed">თემა ამ სესიისთვის შეიცვალა, მაგრამ პარამეტრი ვერ შევინახეთ.</s:String>
   <s:String x:Key="WorldMap">მსოფლიო რუკა</s:String>
   <s:String x:Key="MapZoomIn">გადიდება</s:String>

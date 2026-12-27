@@ -5,6 +5,10 @@
  xmlns:wv="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
  <UserControl.Resources>
   <BooleanToVisibilityConverter x:Key="VisibleWhenTrue"/>
+  <!-- Animate opacity only so the map keeps the same layout during both transitions. -->
+  <Storyboard x:Key="ToolbarTransition">
+   <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.78" To="1" Duration="0:0:0.16" FillBehavior="Stop"/>
+  </Storyboard>
   <Style x:Key="MapIcon" TargetType="Path">
    <Setter Property="Width" Value="16"/>
    <Setter Property="Height" Value="16"/>
@@ -153,16 +157,11 @@
      <Style TargetType="Grid">
       <Style.Triggers>
        <DataTrigger Binding="{Binding MapToolbarExpanded}" Value="True">
-        <!-- Animate opacity only so WebView2 is never resized on each animation frame. -->
         <DataTrigger.EnterActions>
-         <BeginStoryboard><Storyboard>
-          <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.78" To="1" Duration="0:0:0.16" FillBehavior="Stop"/>
-         </Storyboard></BeginStoryboard>
+         <BeginStoryboard Storyboard="{StaticResource ToolbarTransition}"/>
         </DataTrigger.EnterActions>
         <DataTrigger.ExitActions>
-         <BeginStoryboard><Storyboard>
-          <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.78" To="1" Duration="0:0:0.16" FillBehavior="Stop"/>
-         </Storyboard></BeginStoryboard>
+         <BeginStoryboard Storyboard="{StaticResource ToolbarTransition}"/>
         </DataTrigger.ExitActions>
        </DataTrigger>
       </Style.Triggers>

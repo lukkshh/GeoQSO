@@ -61,8 +61,6 @@
   <s:String x:Key="ReportInvalid">Enter a digital report of up to 12 characters.</s:String>
   <s:String x:Key="Discard">Discard the unsaved changes?</s:String>
   <s:String x:Key="Cancel">Cancel</s:String>
-  <s:String x:Key="Yes">Yes</s:String>
-  <s:String x:Key="No">No</s:String>
   <s:String x:Key="StartupError">GeoQSO could not open its local data. Check the GeoQSO folder in LocalAppData.</s:String>
   <s:String x:Key="Okay">OK</s:String>
   <s:String x:Key="SaveEdit">Save changes</s:String>
@@ -123,7 +121,6 @@
   <s:String x:Key="SearchResults">Search results</s:String>
   <s:String x:Key="NoDashboardResults">No contacts to display. Try changing the search or filters.</s:String>
   <s:String x:Key="SystemTheme">System default</s:String>
-  <s:String x:Key="ToggleTheme">Switch light or dark theme</s:String>
   <s:String x:Key="ThemeSaveFailed">The theme changed for this session. The preference could not be saved.</s:String>
   <s:String x:Key="WorldMap">World Map</s:String>
   <s:String x:Key="MapZoomIn">Zoom in</s:String>

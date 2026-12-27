@@ -61,8 +61,6 @@
   <s:String x:Key="ReportInvalid">Рапорт может содержать не более 12 символов.</s:String>
   <s:String x:Key="Discard">Продолжить без сохранения изменений?</s:String>
   <s:String x:Key="Cancel">Отмена</s:String>
-  <s:String x:Key="Yes">Да</s:String>
-  <s:String x:Key="No">Нет</s:String>
   <s:String x:Key="StartupError">Не удалось открыть локальные данные. Проверьте папку GeoQSO в LocalAppData.</s:String>
   <s:String x:Key="Okay">ОК</s:String>
   <s:String x:Key="SaveEdit">Сохранить изменения</s:String>
@@ -123,7 +121,6 @@
   <s:String x:Key="SearchResults">Результаты поиска</s:String>
   <s:String x:Key="NoDashboardResults">Связи не найдены. Измените запрос или фильтры.</s:String>
   <s:String x:Key="SystemTheme">Системная тема</s:String>
-  <s:String x:Key="ToggleTheme">Переключить светлую или тёмную тему</s:String>
   <s:String x:Key="ThemeSaveFailed">Тема изменена для текущего сеанса. Сохранить настройку не удалось.</s:String>
   <s:String x:Key="WorldMap">Карта мира</s:String>
   <s:String x:Key="MapZoomIn">Приблизить</s:String>

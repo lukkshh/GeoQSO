@@ -1,34 +1,13 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Data;
 using System.Windows.Media;
-using Wpf.Ui.Controls;
-using Calendar = System.Windows.Controls.Calendar;
 
 namespace GeoQSO.App;
 
 internal static class WindowChromeLabels
 {
-    public static void Attach(TitleBar bar) => bar.Loaded += (_, _) => Apply(bar);
-
-    private static void Apply(DependencyObject node)
-    {
-        if (node is TitleBarButton button)
-        {
-            var binding = new MultiBinding { Converter = ButtonLabel.Instance };
-            binding.Bindings.Add(new Binding(nameof(TitleBarButton.ButtonType)) { Source = button });
-            binding.Bindings.Add(new Binding(nameof(LocalizedStrings.Language)) { Source = Localization.Strings });
-            BindingOperations.SetBinding(button, FrameworkElement.ToolTipProperty, binding);
-            button.SetBinding(AutomationProperties.NameProperty,
-                new Binding(nameof(FrameworkElement.ToolTip)) { Source = button });
-        }
-        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
-            Apply(VisualTreeHelper.GetChild(node, i));
-    }
-
     public static void Attach(DatePicker picker, Action invalidDate)
     {
         string? textLanguage = null;
@@ -105,23 +84,5 @@ internal static class WindowChromeLabels
     {
         element.SetResourceReference(FrameworkElement.ToolTipProperty, key);
         element.SetResourceReference(AutomationProperties.NameProperty, key);
-    }
-
-    private sealed class ButtonLabel : IMultiValueConverter
-    {
-        internal static readonly ButtonLabel Instance = new();
-
-        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
-            values[0] switch
-            {
-                TitleBarButtonType.Close => Localization.Text("Close"),
-                TitleBarButtonType.Maximize => Localization.Text("MaximizeWindow"),
-                TitleBarButtonType.Minimize => Localization.Text("MinimizeWindow"),
-                TitleBarButtonType.Restore => Localization.Text("RestoreWindow"),
-                _ => DependencyProperty.UnsetValue
-            };
-
-        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
-            throw new NotSupportedException();
     }
 }
