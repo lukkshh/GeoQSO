@@ -39,7 +39,6 @@
  <ui:FluentWindow.InputBindings>
   <KeyBinding Gesture="Ctrl+N" Command="{Binding NewCommand}"/>
   <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}"/>
-  <KeyBinding Key="Escape" Command="{Binding CancelCommand}"/>
  </ui:FluentWindow.InputBindings>
  <Grid Background="{DynamicResource WindowBackgroundBrush}" TextElement.Foreground="{DynamicResource PrimaryTextBrush}">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -192,7 +191,7 @@
         <Style.Triggers><DataTrigger Binding="{Binding DashboardRows.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
        </Style></TextBlock.Style>
       </TextBlock>
-      <DataGrid x:Name="DashboardGrid" FrozenColumnCount="2" ItemsSource="{Binding DashboardRows}" SelectedItem="{Binding Selected}" MouseDoubleClick="EditRow" Sorting="SortRows" AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{DynamicResource StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
+      <DataGrid x:Name="DashboardGrid" FrozenColumnCount="2" ItemsSource="{Binding DashboardRows}" SelectionMode="Single" IsSynchronizedWithCurrentItem="False" SelectionChanged="ContactRowChanged" PreviewMouseLeftButtonDown="ContactRowPressed" MouseDoubleClick="EditRow" Sorting="SortRows" AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{DynamicResource StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
 <DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{DynamicResource Callsign}" Binding="{Binding Callsign}"/>
 <DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="150" Header="{DynamicResource OperatorName}" Binding="{Binding OperatorName}"/>
 <DataGridTemplateColumn MinWidth="68" Header="{DynamicResource Flag}" CellTemplate="{StaticResource FlagCell}" CanUserSort="False"/>
@@ -332,7 +331,7 @@
        <Style.Triggers><DataTrigger Binding="{Binding Rows.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
       </Style></TextBlock.Style>
      </TextBlock>
-     <DataGrid x:Name="LogbookGrid" FrozenColumnCount="2" Sorting="SortRows" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" MouseDoubleClick="EditRow" AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.ContextMenu><ContextMenu><MenuItem Header="{DynamicResource Edit}" Command="{Binding EditCommand}"/><MenuItem Header="{DynamicResource Delete}" Command="{Binding DeleteCommand}"/></ContextMenu></DataGrid.ContextMenu><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{DynamicResource StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
+     <DataGrid x:Name="LogbookGrid" FrozenColumnCount="2" Sorting="SortRows" ItemsSource="{Binding Rows}" SelectionMode="Single" IsSynchronizedWithCurrentItem="False" SelectionChanged="ContactRowChanged" PreviewMouseLeftButtonDown="ContactRowPressed" MouseDoubleClick="EditRow" AutoGenerateColumns="False" IsReadOnly="True" EnableRowVirtualization="True" CanUserAddRows="False"><DataGrid.ContextMenu><ContextMenu><MenuItem Header="{DynamicResource Edit}" Command="{Binding EditCommand}"/><MenuItem Header="{DynamicResource Delete}" Command="{Binding DeleteCommand}"/></ContextMenu></DataGrid.ContextMenu><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="164" Header="{DynamicResource StartUtc}" Binding="{Binding StartUtc, StringFormat=yyyy-MM-dd HH:mm:ss}"/>
 <DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="105" Header="{DynamicResource Callsign}" Binding="{Binding Callsign}"/>
 <DataGridTextColumn ElementStyle="{StaticResource GridText}" MinWidth="150" Header="{DynamicResource OperatorName}" Binding="{Binding OperatorName}"/>
 <DataGridTemplateColumn MinWidth="68" Header="{DynamicResource Flag}" CellTemplate="{StaticResource FlagCell}" CanUserSort="False"/>

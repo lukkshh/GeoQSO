@@ -10,7 +10,7 @@ namespace GeoQSO.App;
 public partial class LogbookViewModel
 {
     [ObservableProperty] private MapPreferences mapOptions = new();
-    [ObservableProperty] private Qso? mapSelection;
+    private readonly QsoSelection selection = new();
     [ObservableProperty] private bool fullMap;
     [ObservableProperty] private bool pickingStation;
     [ObservableProperty] private string pickLatitude = "";
@@ -30,6 +30,8 @@ public partial class LogbookViewModel
     public bool NoMapStation => preferences.Station.Location is null;
     public GeoPoint? PickerPoint => locationSelection?.Point;
     public bool MapIsDark => GeoTheme.IsDark;
+    public Qso? Selected => selection.Contact;
+    public int MapSelectionEpoch => selection.MapEpoch;
     public ContactFilter MapFilter => new(Search, Country, Band, Mode, From, To);
     public string MapLayer { get => MapOptions.Layer; set => ChangeMap(options => options with { Layer = value }); }
     public string MapContacts { get => MapOptions.Contacts; set => ChangeMap(options => options with { Contacts = value }); }
@@ -123,10 +125,28 @@ public partial class LogbookViewModel
     }
 
     [RelayCommand]
-    private void ClearMapSelection()
+    private void ClearMapSelection() => SelectContact(null);
+
+    public void SelectContact(Qso? contact)
     {
-        Selected = null;
-        MapSelection = null;
+        if (selection.Select(contact)) NotifySelectionChanged();
+    }
+
+    public void ToggleContactRow(Qso contact)
+    {
+        if (selection.ToggleRow(contact)) NotifySelectionChanged();
+    }
+
+    public void SelectFromMap(Qso? contact, int epoch)
+    {
+        if (selection.SelectFromMap(contact, epoch)) NotifySelectionChanged();
+    }
+
+    private void NotifySelectionChanged()
+    {
+        OnPropertyChanged(nameof(Selected));
+        EditCommand.NotifyCanExecuteChanged();
+        DeleteCommand.NotifyCanExecuteChanged();
     }
 
     [RelayCommand]
@@ -208,13 +228,6 @@ public partial class LogbookViewModel
 
     public Task<IReadOnlyList<Qso>> QueryMapAsync(ContactFilter filter, CancellationToken token) =>
         contactSearch.MappedAsync(filter, token);
-
-    public void SelectFromMap(Qso contact)
-    {
-        MapSelection = contact;
-        var row = (Page == 0 ? DashboardRows : Rows).FirstOrDefault(q => q.Id == contact.Id);
-        if (row is not null) Selected = row;
-    }
 
     public void OpenFromMap(Qso contact)
     {

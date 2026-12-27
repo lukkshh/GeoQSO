@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
+using GeoQSO.Core;
 using Wpf.Ui.Controls;
 
 namespace GeoQSO.App;
@@ -18,6 +19,7 @@ public partial class MainWindow : FluentWindow
     private System.Windows.Controls.ContentControl? editorHost;
     private WindowState stateBeforeFullMap;
     private bool compactDashboard;
+    private bool synchronizingSelection;
     private bool showCompactMap;
     private bool closingSaved;
     private bool savingDesktop;
@@ -70,10 +72,22 @@ public partial class MainWindow : FluentWindow
         Closing += SaveBeforeClosing;
         PreviewKeyDown += (_, args) =>
         {
+            if (CanHandleEscape(args) && (model.Selected is not null || args.IsRepeat))
+            {
+                args.Handled = true;
+                model.ClearMapSelectionCommand.Execute(null);
+                return;
+            }
             if (args.Key != Key.F || Keyboard.Modifiers != ModifierKeys.Control || !model.FindCommand.CanExecute(null))
                 return;
             args.Handled = true;
             model.FindCommand.Execute(null);
+        };
+        KeyDown += (_, args) =>
+        {
+            if (!CanHandleEscape(args) || !model.CancelCommand.CanExecute(null)) return;
+            args.Handled = true;
+            model.CancelCommand.Execute(null);
         };
         model.HasInputErrors = () => HasErrors(EditorPanel);
         var clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -233,6 +247,10 @@ public partial class MainWindow : FluentWindow
 
     private async void ChangeDashboardLayout(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(LogbookViewModel.Selected))
+            SynchronizeSelection();
+        if (e.PropertyName is nameof(LogbookViewModel.Rows) or nameof(LogbookViewModel.DashboardRows) or nameof(LogbookViewModel.Page))
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.DataBind, new Action(SynchronizeSelection));
         if (e.PropertyName == nameof(LogbookViewModel.FullMap))
         {
             if (viewModel.FullMap)
@@ -291,13 +309,71 @@ public partial class MainWindow : FluentWindow
     private void NormalizeCallsign(object sender, KeyboardFocusChangedEventArgs e) =>
         FieldCallsign.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateTarget();
 
+    private bool CanHandleEscape(KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || Keyboard.Modifiers != ModifierKeys.None || worldMap.BrowserHasFocus)
+            return false;
+        return !IsInOpenPopup(e.OriginalSource as DependencyObject) &&
+            !IsInOpenPopup(Mouse.Captured as DependencyObject);
+    }
+
+    private static bool IsInOpenPopup(DependencyObject? source)
+    {
+        for (var item = source; item is not null; item = InputParent(item))
+            if (item is System.Windows.Controls.ComboBox { IsDropDownOpen: true } or
+                System.Windows.Controls.DatePicker { IsDropDownOpen: true } or
+                System.Windows.Controls.ContextMenu or System.Windows.Controls.MenuItem)
+                return true;
+        return false;
+    }
+
+    private static DependencyObject? InputParent(DependencyObject item) =>
+        (item is Visual ? VisualTreeHelper.GetParent(item) : null) ?? LogicalTreeHelper.GetParent(item);
+
+    private static Qso? ContactAt(object source)
+    {
+        for (var item = source as DependencyObject; item is not null; item = InputParent(item))
+            if (item is DataGridRow row) return row.Item as Qso;
+        return null;
+    }
+
+    private void ContactRowPressed(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount != 1 || ContactAt(e.OriginalSource) is not { } contact ||
+            viewModel.Selected?.Id != contact.Id) return;
+        e.Handled = true;
+        viewModel.ToggleContactRow(contact);
+    }
+
+    private void ContactRowChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // Replacing ItemsSource also clears WPF selection. Only explicit input clears the shared selection.
+        if (!synchronizingSelection && e.OriginalSource == sender &&
+            sender is System.Windows.Controls.DataGrid { SelectedItem: Qso contact })
+            viewModel.SelectContact(contact);
+    }
+
+    private void SynchronizeSelection()
+    {
+        var id = viewModel.Selected?.Id;
+        synchronizingSelection = true;
+        try
+        {
+            DashboardGrid.SelectedItem = viewModel.DashboardRows.FirstOrDefault(q => q.Id == id);
+            LogbookGrid.SelectedItem = viewModel.Rows.FirstOrDefault(q => q.Id == id);
+        }
+        finally { synchronizingSelection = false; }
+    }
+
     private void EditRow(object sender, MouseButtonEventArgs e)
     {
-        var item = e.OriginalSource as DependencyObject;
-        while (item is Visual && item is not DataGridRow)
-            item = VisualTreeHelper.GetParent(item);
-        if (item is DataGridRow && DataContext is LogbookViewModel model && model.EditCommand.CanExecute(null))
-            model.EditCommand.Execute(null);
+        if (e.ChangedButton != MouseButton.Left || ContactAt(e.OriginalSource) is not { } contact) return;
+        viewModel.SelectContact(contact);
+        if (viewModel.EditCommand.CanExecute(null))
+        {
+            e.Handled = true;
+            viewModel.EditCommand.Execute(null);
+        }
     }
 
     private static bool HasErrors(DependencyObject node)

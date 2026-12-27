@@ -39,6 +39,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
     private bool failed;
     private bool configurationDirty = true;
     private bool stateDirty = true;
+    private bool selectionDirty = true;
     private bool visible;
     private int revision;
     private int version;
@@ -46,6 +47,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
     private int mapFeatures;
     private bool renderedDark;
     private bool tilesUnavailable;
+    public bool BrowserHasFocus => Browser.IsKeyboardFocusWithin;
 
     public WorldMapView(LogbookViewModel model)
     {
@@ -156,7 +158,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
             case "ready":
                 ready = true;
                 failed = false;
-                configurationDirty = stateDirty = true;
+                configurationDirty = stateDirty = selectionDirty = true;
                 historyKey = null;
                 ShowStatus();
                 Schedule();
@@ -192,14 +194,18 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
             case "pick" when visible && model.PickingStation && message.Point is { } chosen:
                 model.UpdateStationPreview(chosen);
                 break;
+            case "escapeSelection" when visible && message.SelectionEpoch == model.MapSelectionEpoch:
+                if (model.Selected is not null) model.SelectFromMap(null, model.MapSelectionEpoch);
+                else if ((model.FullMap || model.PickingStation) && model.CancelCommand.CanExecute(null))
+                    model.CancelCommand.Execute(null);
+                break;
             case "select" or "open" when visible && !model.PickingStation && message.Id is { } id:
-                var qso = available.GetValueOrDefault(id);
-                if (qso is null && model.MapSelection?.Id == id) qso = model.MapSelection;
+                var qso = model.Selected is { } current && current.Id == id ? current : available.GetValueOrDefault(id);
                 if (qso is null && model.Draft.Id == id) qso = model.Draft;
                 if (qso is not null)
                 {
                     if (message.Kind == "open") model.OpenFromMap(qso);
-                    else model.SelectFromMap(qso);
+                    else if (message.SelectionEpoch is { } selectionEpoch) model.SelectFromMap(qso, selectionEpoch);
                 }
                 break;
             case "link":
@@ -213,9 +219,20 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
 
     private void ModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(LogbookViewModel.Selected))
+        {
+            selectionDirty = true;
+            if (ready && visible && !disposed && (!configurationDirty || model.Selected is null))
+                RenderSelection();
+            else
+                Schedule();
+            return;
+        }
         if (e.PropertyName == nameof(LogbookViewModel.Recent)) revision++;
+        if (e.PropertyName is nameof(LogbookViewModel.PickingStation) or nameof(LogbookViewModel.MapStation))
+            selectionDirty = true;
         if (e.PropertyName is nameof(LogbookViewModel.Draft) or nameof(LogbookViewModel.CountryName) or
-            nameof(LogbookViewModel.MapSelection) or nameof(LogbookViewModel.PickerPoint) or
+            nameof(LogbookViewModel.PickerPoint) or
             nameof(LogbookViewModel.PickingStation) or nameof(LogbookViewModel.MapStation) or
             nameof(LogbookViewModel.CalculatedBand) or nameof(LogbookViewModel.OperatingMode))
             stateDirty = true;
@@ -225,7 +242,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
 
     private void ConfigurationChanged()
     {
-        configurationDirty = stateDirty = true;
+        configurationDirty = stateDirty = selectionDirty = true;
         ShowStatus();
         Schedule();
     }
@@ -264,16 +281,14 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
                 ? GeoPoint.Create(model.Draft.StationLatitude, model.Draft.StationLongitude) : own?.Point;
             var live = MapMarker.FromContact(model.Draft, draftOrigin, live: model.Draft.Id == 0);
             if (live is not null) live = live with { Country = model.CountryName };
-            var selected = model.MapSelection is { } contact ? MapMarker.FromContact(contact) : null;
-            var selectedOrigin = GeoPoint.Create(model.MapSelection?.StationLatitude, model.MapSelection?.StationLongitude);
             Send(new { kind = "picker", active = model.PickingStation, point = model.PickerPoint });
             Send(new
             {
-                kind = "state", own, live, selected, selectedOrigin, allowFit = !model.PickingStation,
-                paths = new { live = GreatCircle.Trace(draftOrigin, live?.Point),
-                    selected = GreatCircle.Trace(selectedOrigin, selected?.Point) }
+                kind = "state", own, live, path = GreatCircle.Trace(draftOrigin, live?.Point),
+                allowFit = !model.PickingStation
             });
         }
+        if (selectionDirty) RenderSelection();
         var empty = new ContactFilter("", "", "", "", null, null);
         var show = !model.PickingStation && options.Contacts is "All" or "Filtered";
         var filter = options.Contacts == "Filtered" && options.SyncSearch ? model.MapFilter : empty;
@@ -283,6 +298,19 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
             historyKey = key;
             _ = RefreshHistoryAsync(filter, show);
         }
+    }
+
+    private void RenderSelection()
+    {
+        selectionDirty = false;
+        var contact = model.Selected;
+        var marker = contact is null ? null : MapMarker.FromContact(contact);
+        var origin = GeoPoint.Create(contact?.StationLatitude, contact?.StationLongitude);
+        Send(new
+        {
+            kind = "selection", selectionEpoch = model.MapSelectionEpoch, id = contact?.Id,
+            marker, origin, path = GreatCircle.Trace(origin, marker?.Point)
+        });
     }
 
     private async Task RefreshHistoryAsync(ContactFilter filter, bool show)

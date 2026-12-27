@@ -18,11 +18,20 @@ public sealed class WorldMapTests(ITestOutputHelper output)
         Assert.Equal(kind, MapMessage.Parse(json)?.Kind);
 
     [Theory]
+    [InlineData("{\"kind\":\"select\",\"id\":145,\"selectionEpoch\":7}")]
+    [InlineData("{\"kind\":\"escapeSelection\",\"selectionEpoch\":7}")]
+    public void SelectionMessagesCarryTheMapEpoch(string json) =>
+        Assert.Equal(7, MapMessage.Parse(json)?.SelectionEpoch);
+
+    [Theory]
     [InlineData("[]")]
     [InlineData("{")]
     [InlineData("{\"kind\":42}")]
     [InlineData("{\"kind\":\"open\",\"id\":0}")]
     [InlineData("{\"kind\":\"open\",\"id\":9007199254740992}")]
+    [InlineData("{\"kind\":\"select\",\"id\":145}")]
+    [InlineData("{\"kind\":\"escapeSelection\",\"selectionEpoch\":-1}")]
+    [InlineData("{\"kind\":\"escapeSelection\",\"selectionEpoch\":\"7\"}")]
     [InlineData("{\"kind\":\"pick\",\"latitude\":91,\"longitude\":0}")]
     [InlineData("{\"kind\":\"pick\",\"latitude\":\"1\",\"longitude\":0}")]
     [InlineData("{\"kind\":\"viewport\",\"latitude\":0,\"longitude\":0,\"zoom\":500}")]

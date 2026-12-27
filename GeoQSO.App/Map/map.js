@@ -11,7 +11,8 @@ coastlinePane.style.pointerEvents = "none";
 let options = {}, labels = {}, language = "ka-GE", dark = false, picking = false;
 let tiles, land, tileLayerKey = "", tileErrorCount = 0, previousViewport = "", firstViewport = true;
 let resizing = false, resizeFrame = 0, stableCenter = map.getCenter();
-let own, live, selected, picker, liveLine, selectedLine;
+let own, live, selected, picker, liveLine, selectedLine, activePopup;
+let selectedId = null, selectionEpoch = -1;
 let liveData, selectedData, ownData, paths = {}, generation = 0, queued = [], queuedFrame = 0;
 const markers = new Map();
 const locations = new Map();
@@ -121,64 +122,92 @@ function popup(marker, historic) {
 function near(p, reference) {
     return [point(p)[0], p.longitude + Math.round((reference - p.longitude)/360)*360];
 }
+function markerReference() {
+    return ownData?.point.longitude ?? map.getCenter().lng;
+}
+function updateMarker(layer, data, kind, historical) {
+    if (!data || picking) {
+        if (layer) layer.remove();
+        return null;
+    }
+    const position = near(data.point, markerReference());
+    const title = data.callsign || text("MyStation");
+    const approximate = data.accuracy === "EntityLevel";
+    if (!layer) {
+        layer = L.marker(position, {
+            icon:icon(kind,approximate), title, alt:title, zIndexOffset:kind==="selected"?900:500
+        }).bindPopup(()=>popup(layer.geoData,layer.geoHistorical),popupOptions()).addTo(map);
+        layer.geoApproximate = approximate;
+    } else {
+        if (!layer.getLatLng().equals(position)) layer.setLatLng(position);
+        if (layer.geoApproximate !== approximate) {
+            layer.geoApproximate = approximate;
+            layer.setIcon(icon(kind,approximate));
+        }
+        const element = layer.getElement();
+        if (element) { element.title=title; element.setAttribute("aria-label",title); }
+    }
+    layer.geoData = data;
+    layer.geoHistorical = historical;
+    if (layer.isPopupOpen()) layer.getPopup().update();
+    return layer;
+}
+function updatePath(layer, marker, coordinates, dashArray) {
+    if (layer) layer.remove();
+    if (!options.showLines || picking || !marker || !coordinates || coordinates.length < 2) return null;
+    const shift = Math.round((markerReference()-coordinates[0].longitude)/360)*360;
+    return L.polyline(coordinates.map(p=>[point(p)[0],p.longitude+shift]),{
+        color: dark?"#f3f3f3":"#343434", weight:2.5, opacity:.85, dashArray, interactive:false
+    }).addTo(map);
+}
+function reportFeatures() {
+    post({kind:"features",count:(own?1:0)|(live?2:0)|(selected?4:0)|(liveLine||selectedLine?8:0)});
+}
 function refreshSingles(state) {
     const changedLive = JSON.stringify(liveData?.point) !== JSON.stringify(state.live?.point) ||
         JSON.stringify(ownData?.point) !== JSON.stringify(state.own?.point);
-    const changedSelected = selectedData?.id !== state.selected?.id;
-    ownData=state.own; liveData=state.live; selectedData=state.selected;
-    for (const layer of [liveLine,selectedLine]) if (layer) layer.remove();
-    liveLine=selectedLine=null;
-    const reference=ownData?.point.longitude ?? map.getCenter().lng;
-    function updateMarker(layer, data, kind, historical) {
-        if (!data || picking) {
-            if(layer) layer.remove();
-            return null;
-        }
-        const position=near(data.point,reference);
-        const title=data.callsign || text("MyStation");
-        const approximate=data.accuracy==="EntityLevel";
-        if(!layer) {
-            layer=L.marker(position,{
-                icon:icon(kind,approximate), title, alt:title, zIndexOffset:kind==="selected"?900:500
-            }).bindPopup(()=>popup(layer.geoData,layer.geoHistorical),popupOptions()).addTo(map);
-            layer.geoApproximate=approximate;
-        } else {
-            if (!layer.getLatLng().equals(position)) layer.setLatLng(position);
-            if (layer.geoApproximate!==approximate) {
-                layer.geoApproximate=approximate;
-                layer.setIcon(icon(kind,approximate));
-            }
-            const element=layer.getElement();
-            if(element){element.title=title;element.setAttribute("aria-label",title);}
-        }
-        layer.geoData=data;
-        layer.geoHistorical=historical;
-        if(layer.isPopupOpen()) layer.getPopup().update();
-        return layer;
-    }
+    ownData=state.own; liveData=state.live; paths.live=state.path;
     own=updateMarker(own,ownData,"own",false);
     live=updateMarker(live,options.contacts!=="Selected"?liveData:null,"live",liveData?.id>0);
-    selected=updateMarker(selected,options.contacts!=="Current"?selectedData:null,"selected",true);
-    paths = state.paths || {};
-    if(options.showLines && !picking) {
-        const create = (coordinates, dashArray) => {
-            if (!coordinates || coordinates.length < 2) return null;
-            const shift = Math.round((reference-coordinates[0].longitude)/360)*360;
-            return L.polyline(coordinates.map(p=>[point(p)[0],p.longitude+shift]),{
-                color: dark?"#f3f3f3":"#343434", weight:2.5, opacity:.85, dashArray, interactive:false
-            }).addTo(map);
-        };
-        if(live) liveLine=create(paths.live,liveData.accuracy==="EntityLevel"?"5 5":null);
-        if(selected) selectedLine=create(paths.selected,"7 5");
+    liveLine=updatePath(liveLine,live,paths.live,liveData?.accuracy==="EntityLevel"?"5 5":null);
+    reportFeatures();
+    if (options.autoCenter && state.allowFit && changedLive) {
+        if (liveData) fit([ownData?.point,liveData.point,...(paths.live||[])]);
+        else if (ownData) fit([ownData.point]);
     }
-    post({kind:"features",count:(own?1:0)|(live?2:0)|(selected?4:0)|(liveLine||selectedLine?8:0)});
-    if (options.autoCenter && state.allowFit && !picking) {
-        if (changedSelected && selectedData) fit([state.selectedOrigin || ownData?.point,selectedData.point,...(paths.selected||[])]);
-        else if (changedLive && liveData) fit([ownData?.point,liveData.point,...(paths.live||[])]);
-        else if (changedLive && ownData && !liveData) fit([ownData.point]);
-    }
-    if(selected && changedSelected) selected.openPopup();
 }
+function isSelectionPopup(popup) {
+    return popup && (popup === selected?.getPopup() || popup === markers.get(selectedId)?.layer.getPopup());
+}
+function refreshSelection(state) {
+    const changed = selectedId !== state.id;
+    if (changed && isSelectionPopup(activePopup)) map.closePopup(activePopup);
+    selectionEpoch = state.selectionEpoch;
+    selectedId = state.id;
+    selectedData = state.marker;
+    paths.selected = state.path;
+    selected=updateMarker(selected,options.contacts!=="Current"?selectedData:null,"selected",true);
+    selectedLine=updatePath(selectedLine,selected,paths.selected,"7 5");
+    reportFeatures();
+    if (selected && changed) {
+        if (options.autoCenter) fit([state.origin || ownData?.point,selectedData.point,...(paths.selected||[])]);
+        selected.openPopup();
+    }
+}
+function selectContact(id) {
+    post({kind:"select",id,selectionEpoch});
+}
+map.on("popupopen", event => { activePopup = event.popup; });
+map.on("popupclose", event => { if (activePopup === event.popup) activePopup = null; });
+document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey ||
+        event.isComposing) return;
+    const unrelatedPopup = activePopup && !isSelectionPopup(activePopup);
+    if (activePopup) map.closePopup(activePopup);
+    if (!unrelatedPopup && !event.repeat) post({kind:"escapeSelection",selectionEpoch});
+    event.preventDefault();
+    event.stopPropagation();
+}, true);
 function fit(points) {
     const valid = points.filter(Boolean); if (!valid.length) return;
     const longitudes=valid.map(p=>((p.longitude%360)+360)%360).sort((a,b)=>a-b);
@@ -211,7 +240,7 @@ function flushHistory() {
                 group.layer=L.marker(point(marker.point),{
                     icon:icon("historic",marker.accuracy==="EntityLevel"),title:marker.callsign,alt:marker.callsign
                 }).bindPopup(()=>groupPopup(group),popupOptions());
-                group.layer.on("click",()=>{if(group.contacts.length===1)post({kind:"select",id:first.id});});
+                group.layer.on("click",()=>{if(group.contacts.length===1)selectContact(first.id);});
                 locations.set(key,group);
                 layers.push(group.layer);
             }
@@ -243,7 +272,7 @@ function groupPopup(group) {
             const item=document.createElement("button");
             item.className="popup-button";
             item.type="button"; item.textContent=marker.callsign;
-            item.addEventListener("click",()=>post({kind:"select",id:marker.id}));
+            item.addEventListener("click",()=>selectContact(marker.id));
             list.append(item,document.createTextNode(" "));
         }
         previous.disabled=offset===0;
@@ -310,6 +339,7 @@ bridge.addEventListener("message", ({data:m})=>{
         requestAnimationFrame(()=>requestAnimationFrame(()=>post({kind:"appearance",count:dark?1:0})));
         break;
     case "state": refreshSingles(m); break;
+    case "selection": refreshSelection(m); break;
     case "reset": clearHist(m.version); break;
     case "markers":
         if(m.version===generation){queued.push(m);if(!queuedFrame) queuedFrame=requestAnimationFrame(flushHistory);}

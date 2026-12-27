@@ -57,7 +57,7 @@ public sealed record MapMarker(long Id, string Callsign, GeoPoint Point, string 
 }
 
 public sealed record MapMessage(string Kind, long? Id = null, GeoPoint? Point = null, double? Zoom = null,
-    string? Link = null, int? Count = null)
+    string? Link = null, int? Count = null, int? SelectionEpoch = null)
 {
     public static JsonSerializerOptions JsonOptions { get; } = new(JsonSerializerDefaults.Web)
     {
@@ -75,9 +75,15 @@ public sealed record MapMessage(string Kind, long? Id = null, GeoPoint? Point = 
                 type.ValueKind != JsonValueKind.String) return null;
             var kind = type.GetString();
             if (kind is "ready" or "tilesUnavailable" or "tilesAvailable") return new(kind);
+            int? selectionEpoch = root.TryGetProperty("selectionEpoch", out var epoch) &&
+                epoch.ValueKind == JsonValueKind.Number && epoch.TryGetInt32(out var revision) && revision >= 0
+                ? revision : null;
+            if (kind == "escapeSelection")
+                return selectionEpoch.HasValue ? new(kind, SelectionEpoch: selectionEpoch) : null;
             if (kind is "open" or "select")
                 return root.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.Number &&
-                    id.TryGetInt64(out var key) && key is > 0 and <= 9007199254740991 ? new(kind, Id: key) : null;
+                    id.TryGetInt64(out var key) && key is > 0 and <= 9007199254740991 &&
+                    (kind == "open" || selectionEpoch.HasValue) ? new(kind, Id: key, SelectionEpoch: selectionEpoch) : null;
             if (kind is "rendered" or "features" or "appearance")
                 return root.TryGetProperty("count", out var count) && count.ValueKind == JsonValueKind.Number &&
                     count.TryGetInt32(out var number) && number >= 0 && (kind != "features" || number <= 15) && (kind != "appearance" || number <= 1) ? new(kind, Count: number) : null;

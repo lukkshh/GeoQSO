@@ -200,7 +200,6 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
     }
 
     [ObservableProperty] private Qso draft = new() { StartUtc = DateTime.UtcNow };
-    [ObservableProperty] private Qso? selected;
     [ObservableProperty] private IReadOnlyList<Qso> rows = [];
     [ObservableProperty] private IReadOnlyList<Qso> recent = [];
     [ObservableProperty] private IReadOnlyList<Qso> history = [];
@@ -498,6 +497,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
                 });
                 timing.Finish();
                 preferences = preferences.Remember(contact);
+                if (Selected?.Id == contact.Id) SelectContact(contact with { });
                 LoadDraft(contact with { });
                 completed = true;
                 OnPropertyChanged(nameof(CanEditDraft));
@@ -542,7 +542,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
                 });
                 if (Draft.Id == contact.Id)
                     ResetDraft(waiting: true);
-                if (MapSelection?.Id == contact.Id) MapSelection = null;
+                if (Selected?.Id == contact.Id) ClearMapSelection();
                 QueueHistory(Draft.Callsign);
                 Status = Text("Deleted");
                 await RefreshRecentAsync();
@@ -560,11 +560,6 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
     private bool CanNext() => !Busy && (Page == 2 || HasFilters) && hasNext;
 
     partial void OnPageChanged(int value) => NotifyCommands();
-    partial void OnSelectedChanged(Qso? value)
-    {
-        if (value is not null) MapSelection = value;
-        NotifyCommands();
-    }
     partial void OnBusyChanged(bool value)
     {
         OnPropertyChanged(nameof(CanEditDraft));
