@@ -1,6 +1,7 @@
 <UserControl x:Class="GeoQSO.App.WorldMapView"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
  xmlns:wv="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
  <UserControl.Resources><BooleanToVisibilityConverter x:Key="VisibleWhenTrue"/></UserControl.Resources>
  <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
@@ -13,6 +14,21 @@
     <Button Cursor="Hand" Content="⊞" ToolTip="{DynamicResource MapFitVisible}" AutomationProperties.Name="{DynamicResource MapFitVisible}" Tag="fitVisible" Click="MapAction" Margin="0,0,4,2"/>
     <Button Cursor="Hand" Content="⤢" ToolTip="{DynamicResource MapFullScreen}" AutomationProperties.Name="{DynamicResource MapFullScreen}" Command="{Binding ToggleFullMapCommand}" Margin="0,0,4,2"/>
     <Button Cursor="Hand" Content="×" ToolTip="{DynamicResource MapClearSelection}" AutomationProperties.Name="{DynamicResource MapClearSelection}" Command="{Binding ClearMapSelectionCommand}" Margin="0,0,4,2"/>
+    <ToggleButton x:Name="MeasureDistanceButton" Cursor="Hand" Command="{Binding MeasureDistanceCommand}"
+                  IsChecked="{Binding IsMeasuring, Mode=OneWay}" Padding="6,3" Margin="0,0,4,2"
+                  ToolTip="{DynamicResource MapMeasureDistance}" AutomationProperties.Name="{DynamicResource MapMeasureDistance}">
+     <ToggleButton.Style>
+      <Style TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+       <Style.Triggers>
+        <Trigger Property="IsChecked" Value="True">
+         <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+         <Setter Property="BorderBrush" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Trigger>
+       </Style.Triggers>
+      </Style>
+     </ToggleButton.Style>
+     <ui:SymbolIcon Symbol="Ruler20" FontSize="16"/>
+    </ToggleButton>
     <ComboBox Cursor="Hand" x:Name="MapLayerPicker" SelectedValuePath="Tag" SelectedValue="{Binding MapLayer}" Width="154" Margin="0,0,5,3"
        AutomationProperties.Name="{DynamicResource MapLayer}">
      <ComboBoxItem Tag="Auto" Content="{DynamicResource MapAutoLayer}"/>

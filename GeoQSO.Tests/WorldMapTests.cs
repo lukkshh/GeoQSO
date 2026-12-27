@@ -23,6 +23,16 @@ public sealed class WorldMapTests(ITestOutputHelper output)
     public void SelectionMessagesCarryTheMapEpoch(string json) =>
         Assert.Equal(7, MapMessage.Parse(json)?.SelectionEpoch);
 
+    [Fact]
+    public void MeasurementClickCarriesAValidatedPointAndEpoch()
+    {
+        var message = Assert.IsType<MapMessage>(
+            MapMessage.Parse("""{"kind":"measure","latitude":-12.5,"longitude":179,"measurementEpoch":3}"""));
+        Assert.Equal(new GeoPoint(-12.5, 179), message.Point);
+        Assert.Equal(3, message.MeasurementEpoch);
+        Assert.Equal(3, MapMessage.Parse("""{"kind":"stopMeasurement","measurementEpoch":3}""")?.MeasurementEpoch);
+    }
+
     [Theory]
     [InlineData("[]")]
     [InlineData("{")]
@@ -32,6 +42,9 @@ public sealed class WorldMapTests(ITestOutputHelper output)
     [InlineData("{\"kind\":\"select\",\"id\":145}")]
     [InlineData("{\"kind\":\"escapeSelection\",\"selectionEpoch\":-1}")]
     [InlineData("{\"kind\":\"escapeSelection\",\"selectionEpoch\":\"7\"}")]
+    [InlineData("{\"kind\":\"measure\",\"latitude\":10,\"longitude\":20}")]
+    [InlineData("{\"kind\":\"measure\",\"latitude\":10,\"longitude\":181,\"measurementEpoch\":3}")]
+    [InlineData("{\"kind\":\"stopMeasurement\",\"measurementEpoch\":-1}")]
     [InlineData("{\"kind\":\"pick\",\"latitude\":91,\"longitude\":0}")]
     [InlineData("{\"kind\":\"pick\",\"latitude\":\"1\",\"longitude\":0}")]
     [InlineData("{\"kind\":\"viewport\",\"latitude\":0,\"longitude\":0,\"zoom\":500}")]

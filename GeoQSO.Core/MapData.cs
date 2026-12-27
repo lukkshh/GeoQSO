@@ -57,7 +57,7 @@ public sealed record MapMarker(long Id, string Callsign, GeoPoint Point, string 
 }
 
 public sealed record MapMessage(string Kind, long? Id = null, GeoPoint? Point = null, double? Zoom = null,
-    string? Link = null, int? Count = null, int? SelectionEpoch = null)
+    string? Link = null, int? Count = null, int? SelectionEpoch = null, int? MeasurementEpoch = null)
 {
     public static JsonSerializerOptions JsonOptions { get; } = new(JsonSerializerDefaults.Web)
     {
@@ -75,9 +75,7 @@ public sealed record MapMessage(string Kind, long? Id = null, GeoPoint? Point = 
                 type.ValueKind != JsonValueKind.String) return null;
             var kind = type.GetString();
             if (kind is "ready" or "tilesUnavailable" or "tilesAvailable") return new(kind);
-            int? selectionEpoch = root.TryGetProperty("selectionEpoch", out var epoch) &&
-                epoch.ValueKind == JsonValueKind.Number && epoch.TryGetInt32(out var revision) && revision >= 0
-                ? revision : null;
+            var selectionEpoch = ReadEpoch(root, "selectionEpoch");
             if (kind == "escapeSelection")
                 return selectionEpoch.HasValue ? new(kind, SelectionEpoch: selectionEpoch) : null;
             if (kind is "open" or "select")
@@ -90,15 +88,24 @@ public sealed record MapMessage(string Kind, long? Id = null, GeoPoint? Point = 
             if (kind == "link")
                 return root.TryGetProperty("link", out var link) && link.ValueKind == JsonValueKind.String &&
                     link.GetString() is "osm" or "naturalEarth" ? new(kind, Link: link.GetString()) : null;
-            if (kind is not ("pick" or "viewport")) return null;
+            var measurementEpoch = ReadEpoch(root, "measurementEpoch");
+            if (kind == "stopMeasurement")
+                return measurementEpoch.HasValue ? new(kind, MeasurementEpoch: measurementEpoch) : null;
+            if (kind is not ("pick" or "viewport" or "measure")) return null;
             if (!TryNumber(root, "latitude", out var latitude) || !TryNumber(root, "longitude", out var longitude) ||
                 GeoPoint.Create(latitude, longitude) is not { } point) return null;
             if (kind == "pick") return new(kind, Point: point);
+            if (kind == "measure")
+                return measurementEpoch.HasValue ? new(kind, Point: point, MeasurementEpoch: measurementEpoch) : null;
             return TryNumber(root, "zoom", out var zoom) && zoom is >= 0 and <= 20
                 ? new(kind, Point: point, Zoom: zoom) : null;
         }
         catch (JsonException) { return null; }
     }
+
+    private static int? ReadEpoch(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var epoch) && epoch.ValueKind == JsonValueKind.Number &&
+        epoch.TryGetInt32(out var revision) && revision >= 0 ? revision : null;
 
     private static bool TryNumber(JsonElement root, string name, out double value)
     {

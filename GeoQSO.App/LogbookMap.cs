@@ -11,6 +11,7 @@ public partial class LogbookViewModel
 {
     [ObservableProperty] private MapPreferences mapOptions = new();
     private readonly QsoSelection selection = new();
+    private readonly MapMeasurement measurement = new();
     [ObservableProperty] private bool fullMap;
     [ObservableProperty] private bool pickingStation;
     [ObservableProperty] private string pickLatitude = "";
@@ -32,6 +33,9 @@ public partial class LogbookViewModel
     public bool MapIsDark => GeoTheme.IsDark;
     public Qso? Selected => selection.Contact;
     public int MapSelectionEpoch => selection.MapEpoch;
+    public bool IsMeasuring => measurement.Active;
+    public int MeasurementEpoch => measurement.Epoch;
+    public MeasuredDistance? MeasurementResult => measurement.Result;
     public ContactFilter MapFilter => new(Search, Country, Band, Mode, From, To);
     public string MapLayer { get => MapOptions.Layer; set => ChangeMap(options => options with { Layer = value }); }
     public string MapContacts { get => MapOptions.Contacts; set => ChangeMap(options => options with { Contacts = value }); }
@@ -53,6 +57,7 @@ public partial class LogbookViewModel
     }
 
     partial void OnFullMapChanged(bool value) => OnPropertyChanged(nameof(SidebarWidth));
+    partial void OnPickingStationChanged(bool value) => MeasureDistanceCommand.NotifyCanExecuteChanged();
     partial void OnPickLatitudeChanged(string value) { if (!updatingPick) gridWasEdited = false; }
     partial void OnPickLongitudeChanged(string value) { if (!updatingPick) gridWasEdited = false; }
     partial void OnPickGridChanged(string value) { if (!updatingPick) gridWasEdited = true; }
@@ -144,6 +149,7 @@ public partial class LogbookViewModel
 
     private void NotifySelectionChanged()
     {
+        if (Selected is not null) StopMeasuring();
         OnPropertyChanged(nameof(Selected));
         EditCommand.NotifyCanExecuteChanged();
         DeleteCommand.NotifyCanExecuteChanged();
@@ -152,10 +158,45 @@ public partial class LogbookViewModel
     [RelayCommand]
     private void StartStationPicker()
     {
+        StopMeasuring();
         locationSelection = new StationLocationSelection(preferences.Station);
         PickingStation = true;
         ShowPickFields();
         Page = 4;
+    }
+
+    private bool CanMeasureDistance() => !PickingStation;
+
+    [RelayCommand(CanExecute = nameof(CanMeasureDistance))]
+    private void MeasureDistance()
+    {
+        if (IsMeasuring)
+        {
+            StopMeasuring();
+            return;
+        }
+        if (!measurement.Start(MapStation.Location))
+        {
+            Status = Text("MapMeasureStationRequired");
+            OnPropertyChanged(nameof(IsMeasuring));
+            return;
+        }
+        if (Status == Text("MapMeasureStationRequired")) Status = "";
+        ClearMapSelection();
+        OnPropertyChanged(nameof(IsMeasuring));
+        OnPropertyChanged(nameof(MeasurementResult));
+    }
+
+    public void SetMeasurementDestination(GeoPoint point, int epoch)
+    {
+        if (measurement.Move(point, epoch)) OnPropertyChanged(nameof(MeasurementResult));
+    }
+
+    public void StopMeasuring(int? epoch = null)
+    {
+        if (!measurement.Stop(epoch)) return;
+        OnPropertyChanged(nameof(IsMeasuring));
+        OnPropertyChanged(nameof(MeasurementResult));
     }
 
     public void UpdateStationPreview(GeoPoint point)

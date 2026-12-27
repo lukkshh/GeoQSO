@@ -390,6 +390,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
                         secret.Length > 0 ? DirectoryLookup.Protect(secret) : priorSecret
                 };
                 await PersistPreferencesAsync(proposed);
+                if (proposed.Station.Location != preferences.Station.Location) StopMeasuring();
                 preferences = proposed;
                 ClearDirectorySecret?.Invoke();
                 Localization.Apply(preferences.Language);

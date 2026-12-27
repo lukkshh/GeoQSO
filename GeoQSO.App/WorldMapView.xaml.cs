@@ -40,6 +40,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
     private bool configurationDirty = true;
     private bool stateDirty = true;
     private bool selectionDirty = true;
+    private bool measurementDirty = true;
     private bool visible;
     private int revision;
     private int version;
@@ -158,7 +159,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
             case "ready":
                 ready = true;
                 failed = false;
-                configurationDirty = stateDirty = selectionDirty = true;
+                configurationDirty = stateDirty = selectionDirty = measurementDirty = true;
                 historyKey = null;
                 ShowStatus();
                 Schedule();
@@ -194,8 +195,15 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
             case "pick" when visible && model.PickingStation && message.Point is { } chosen:
                 model.UpdateStationPreview(chosen);
                 break;
+            case "measure" when visible && message.Point is { } destination && message.MeasurementEpoch is { } epoch:
+                model.SetMeasurementDestination(destination, epoch);
+                break;
+            case "stopMeasurement" when visible && message.MeasurementEpoch is { } stopEpoch:
+                model.StopMeasuring(stopEpoch);
+                break;
             case "escapeSelection" when visible && message.SelectionEpoch == model.MapSelectionEpoch:
-                if (model.Selected is not null) model.SelectFromMap(null, model.MapSelectionEpoch);
+                if (model.IsMeasuring) model.StopMeasuring();
+                else if (model.Selected is not null) model.SelectFromMap(null, model.MapSelectionEpoch);
                 else if ((model.FullMap || model.PickingStation) && model.CancelCommand.CanExecute(null))
                     model.CancelCommand.Execute(null);
                 break;
@@ -219,6 +227,15 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
 
     private void ModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(LogbookViewModel.MeasurementResult))
+        {
+            measurementDirty = true;
+            if (ready && visible && !disposed && (!configurationDirty || !model.IsMeasuring))
+                RenderMeasurement();
+            else
+                Schedule();
+            return;
+        }
         if (e.PropertyName == nameof(LogbookViewModel.Selected))
         {
             selectionDirty = true;
@@ -242,7 +259,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
 
     private void ConfigurationChanged()
     {
-        configurationDirty = stateDirty = selectionDirty = true;
+        configurationDirty = stateDirty = selectionDirty = measurementDirty = true;
         ShowStatus();
         Schedule();
     }
@@ -289,6 +306,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
             });
         }
         if (selectionDirty) RenderSelection();
+        if (measurementDirty) RenderMeasurement();
         var empty = new ContactFilter("", "", "", "", null, null);
         var show = !model.PickingStation && options.Contacts is "All" or "Filtered";
         var filter = options.Contacts == "Filtered" && options.SyncSearch ? model.MapFilter : empty;
@@ -310,6 +328,16 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
         {
             kind = "selection", selectionEpoch = model.MapSelectionEpoch, id = contact?.Id,
             marker, origin, path = GreatCircle.Trace(origin, marker?.Point)
+        });
+    }
+
+    private void RenderMeasurement()
+    {
+        measurementDirty = false;
+        Send(new
+        {
+            kind = "measurement", active = model.IsMeasuring,
+            measurementEpoch = model.MeasurementEpoch, result = model.MeasurementResult
         });
     }
 

@@ -150,6 +150,8 @@
   <s:String x:Key="MapLoading">რუკა იტვირთება…</s:String>
   <s:String x:Key="MapRuntimeUnavailable">რუკა მიუწვდომელია. შეამოწმეთ Microsoft Edge WebView2 Runtime და სცადეთ ხელახლა.</s:String>
   <s:String x:Key="MapTilesUnavailable">რუკის ტაილები მიუწვდომელია. სანაპირო კონტურები და სადგურების ნიშნულები კვლავ ჩანს.</s:String>
+  <s:String x:Key="MapMeasureDistance">მანძილის გაზომვა</s:String>
+  <s:String x:Key="MapMeasureStationRequired">მანძილის გასაზომად მიუთითეთ თქვენი სადგურის მდებარეობა.</s:String>
   <s:String x:Key="MapStationMissing">ორივე სადგურის სანახავად მიუთითეთ თქვენი სადგურის მდებარეობა.</s:String>
   <s:String x:Key="MapReady">რუკა მზადაა</s:String>
   <s:String x:Key="MapMappedCount">კავშირები რუკაზე</s:String>

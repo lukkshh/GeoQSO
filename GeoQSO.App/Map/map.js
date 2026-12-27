@@ -13,6 +13,7 @@ let tiles, land, tileLayerKey = "", tileErrorCount = 0, previousViewport = "", f
 let resizing = false, resizeFrame = 0, stableCenter = map.getCenter();
 let own, live, selected, picker, liveLine, selectedLine, activePopup;
 let selectedId = null, selectionEpoch = -1;
+let measuring = false, measurementEpoch = -1, measurementPin, measurementLine;
 let liveData, selectedData, ownData, paths = {}, generation = 0, queued = [], queuedFrame = 0;
 const markers = new Map();
 const locations = new Map();
@@ -197,6 +198,46 @@ function refreshSelection(state) {
 function selectContact(id) {
     post({kind:"select",id,selectionEpoch});
 }
+function refreshMeasurement(state) {
+    if (state.active && !measuring && activePopup) map.closePopup(activePopup);
+    measuring = state.active;
+    measurementEpoch = state.measurementEpoch;
+    document.body.classList.toggle("measuring", measuring);
+    if (!state.result) {
+        measurementPin?.remove();
+        measurementLine?.remove();
+        measurementPin = measurementLine = null;
+        return;
+    }
+
+    const {destination, kilometers, path} = state.result;
+    const pin = near(destination, map.getCenter().lng);
+    const distance = options.miles ? kilometers / 1.609344 : kilometers;
+    const label = document.createElement("span");
+    label.textContent = formatNumber(distance, distance < 1 ? 4 : distance < 100 ? 1 : 0) +
+        " " + text(options.miles ? "MilesSymbol" : "KilometersSymbol");
+    if (measurementPin) {
+        measurementPin.setLatLng(pin).setTooltipContent(label);
+    } else {
+        measurementPin = L.marker(pin, {
+            icon: L.divIcon({className:"measure-pin", iconSize:[12,12], iconAnchor:[6,6]}),
+            interactive:false, keyboard:false, zIndexOffset:1000
+        }).addTo(map).bindTooltip(label, {
+            permanent:true, direction:"top", offset:[0,-7], className:"measure-distance"
+        });
+    }
+
+    if (measurementLine) measurementLine.remove();
+    measurementLine = null;
+    if (path.length > 1) {
+        const shift = Math.round((pin[1] - path.at(-1).longitude) / 360) * 360;
+        const copies = shift === 0 ? [0] : [0, shift];
+        const coordinates = copies.map(offset => path.map(p => [point(p)[0], p.longitude + offset]));
+        measurementLine = L.polyline(coordinates, {
+            color:dark?"#f3f3f3":"#343434", weight:2, opacity:.7, dashArray:"4 5", interactive:false
+        }).addTo(map);
+    }
+}
 map.on("popupopen", event => { activePopup = event.popup; });
 map.on("popupclose", event => { if (activePopup === event.popup) activePopup = null; });
 document.addEventListener("keydown", event => {
@@ -204,7 +245,10 @@ document.addEventListener("keydown", event => {
         event.isComposing) return;
     const unrelatedPopup = activePopup && !isSelectionPopup(activePopup);
     if (activePopup) map.closePopup(activePopup);
-    if (!unrelatedPopup && !event.repeat) post({kind:"escapeSelection",selectionEpoch});
+    if (!event.repeat) {
+        if (measuring) post({kind:"stopMeasurement",measurementEpoch});
+        else if (!unrelatedPopup) post({kind:"escapeSelection",selectionEpoch});
+    }
     event.preventDefault();
     event.stopPropagation();
 }, true);
@@ -304,7 +348,10 @@ function showPicker(active, coord) {
         picker.on("dragend",()=>post({kind:"pick",...wrapPoint(picker.getLatLng())}));
     }
 }
-map.on("click", event=>{if(picking) post({kind:"pick",...wrapPoint(event.latlng)});});
+map.on("click", event=>{
+    if (picking) post({kind:"pick",...wrapPoint(event.latlng)});
+    else if (measuring) post({kind:"measure",measurementEpoch,...wrapPoint(event.latlng)});
+});
 map.on("moveend zoomend",()=>{
     if (resizing || map.getContainer().clientWidth < 100 || map.getContainer().clientHeight < 70) return;
     stableCenter=map.getCenter();
@@ -340,6 +387,7 @@ bridge.addEventListener("message", ({data:m})=>{
         break;
     case "state": refreshSingles(m); break;
     case "selection": refreshSelection(m); break;
+    case "measurement": refreshMeasurement(m); break;
     case "reset": clearHist(m.version); break;
     case "markers":
         if(m.version===generation){queued.push(m);if(!queuedFrame) queuedFrame=requestAnimationFrame(flushHistory);}

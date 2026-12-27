@@ -72,10 +72,11 @@ public partial class MainWindow : FluentWindow
         Closing += SaveBeforeClosing;
         PreviewKeyDown += (_, args) =>
         {
-            if (CanHandleEscape(args) && (model.Selected is not null || args.IsRepeat))
+            if (CanHandleEscape(args) && (model.IsMeasuring || model.Selected is not null || args.IsRepeat))
             {
                 args.Handled = true;
-                model.ClearMapSelectionCommand.Execute(null);
+                if (model.IsMeasuring) model.StopMeasuring();
+                else model.ClearMapSelectionCommand.Execute(null);
                 return;
             }
             if (args.Key != Key.F || Keyboard.Modifiers != ModifierKeys.Control || !model.FindCommand.CanExecute(null))

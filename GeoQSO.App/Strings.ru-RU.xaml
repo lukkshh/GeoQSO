@@ -150,6 +150,8 @@
   <s:String x:Key="MapLoading">Открытие карты…</s:String>
   <s:String x:Key="MapRuntimeUnavailable">Карта недоступна. Проверьте Microsoft Edge WebView2 Runtime и повторите попытку.</s:String>
   <s:String x:Key="MapTilesUnavailable">Тайлы недоступны. Контуры побережий и маркеры станций остаются на карте.</s:String>
+  <s:String x:Key="MapMeasureDistance">Измерение расстояния</s:String>
+  <s:String x:Key="MapMeasureStationRequired">Укажите местоположение своей станции, чтобы измерить расстояние.</s:String>
   <s:String x:Key="MapStationMissing">Укажите положение своей станции, чтобы видеть обе стороны связи.</s:String>
   <s:String x:Key="MapReady">Карта готова</s:String>
   <s:String x:Key="MapMappedCount">Связей на карте</s:String>
