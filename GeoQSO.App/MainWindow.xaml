@@ -141,8 +141,7 @@
        
       </WrapPanel>
       <WrapPanel Margin="0,0,0,4">
-       <Button Cursor="Hand" x:Name="DashboardNewQso" Content="{DynamicResource NewQso}" ToolTip="{DynamicResource NewQso}"
-               Command="{Binding NewDashboardCommand}" Margin="0,0,6,0"/>
+       <Button Cursor="Hand" x:Name="DashboardNewQso" Content="{DynamicResource NewQso}" Command="{Binding NewDashboardCommand}" Margin="0,0,6,0"/>
        <Button Cursor="Hand" x:Name="CompactPaneToggle" Content="{DynamicResource WorldMap}" Click="ToggleCompactPane" Visibility="Collapsed"/>
       </WrapPanel>
      </StackPanel>
@@ -219,7 +218,7 @@
         </Style>
        </ui:Button.Style>
       </ui:Button>
-      <Button Cursor="Hand" Content="{DynamicResource NewQso}" ToolTip="{DynamicResource NewQso}" Command="{Binding NewCommand}"/>
+      <Button Cursor="Hand" Content="{DynamicResource NewQso}" Command="{Binding NewCommand}"/>
      </WrapPanel>
      <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel>
