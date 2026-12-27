@@ -177,6 +177,14 @@
   <s:String x:Key="ReportedCoordinates">Указанные координаты</s:String>
   <s:String x:Key="MapSameLocation">Связи в этом месте</s:String>
   <s:String x:Key="MapOptionsLabel">Параметры карты</s:String>
+  <s:String x:Key="MapToolbarExpand">Развернуть панель</s:String>
+  <s:String x:Key="MapToolbarCollapse">Свернуть панель</s:String>
+  <s:String x:Key="MapMenuFit">Обе станции</s:String>
+  <s:String x:Key="MapMenuCenter">Моя станция</s:String>
+  <s:String x:Key="MapMenuMeasure">Измерить</s:String>
+  <s:String x:Key="MapMenuClear">Снять выделение</s:String>
+  <s:String x:Key="MapMenuShow">Связи</s:String>
+  <s:String x:Key="MapMenuCollapse">Свернуть</s:String>
   <s:String x:Key="MapStreetLayer">Карта улиц (OSM)</s:String>
   <s:String x:Key="SidebarToggleLabel">Развернуть или свернуть навигацию</s:String>
   <s:String x:Key="Filters">Фильтры</s:String>

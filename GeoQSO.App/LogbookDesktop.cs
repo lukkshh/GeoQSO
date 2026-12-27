@@ -11,6 +11,7 @@ public partial class LogbookViewModel
     private bool explicitlyExpanded;
     [ObservableProperty] private bool sidebarCollapsed;
     public DesktopLayout Desktop => preferences.Desktop;
+    public bool MapToolbarExpanded => Desktop.MapToolbarExpanded;
     public bool SidebarIconsOnly => SidebarCollapsed || narrowSidebar && !explicitlyExpanded;
     public GridLength SidebarWidth => new(FullMap ? 0 : SidebarIconsOnly ? 54 : 220);
 
@@ -48,6 +49,14 @@ public partial class LogbookViewModel
         {
             EditorShare = Math.Clamp(editor, .22, .75), UpperShare = Math.Clamp(upper, .35, .8)
         } };
+
+    [RelayCommand]
+    private void ToggleMapToolbar()
+    {
+        preferences = preferences with { Desktop = Desktop with { MapToolbarExpanded = !MapToolbarExpanded } };
+        OnPropertyChanged(nameof(MapToolbarExpanded));
+        _ = GuardAsync(() => PersistPreferencesAsync(preferences));
+    }
 
     public Task SaveDesktopAsync(DesktopBounds? bounds, bool maximized, Dictionary<string, DeskColumn[]> columns)
     {

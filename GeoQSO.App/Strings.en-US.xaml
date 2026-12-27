@@ -130,7 +130,7 @@
   <s:String x:Key="MapZoomOut">Zoom out</s:String>
   <s:String x:Key="MapFitPair">Fit stations</s:String>
   <s:String x:Key="MapCenter">Center on station</s:String>
-  <s:String x:Key="MapFitVisible">Fit contacts</s:String>
+  <s:String x:Key="MapFitVisible">Show QSOs</s:String>
   <s:String x:Key="MapFullScreen">Full map</s:String>
   <s:String x:Key="MapClearSelection">Clear selection</s:String>
   <s:String x:Key="MapLayer">Map layer</s:String>
@@ -176,7 +176,15 @@
   <s:String x:Key="GridCell">Locator cell center</s:String>
   <s:String x:Key="ReportedCoordinates">Reported coordinates</s:String>
   <s:String x:Key="MapSameLocation">Contacts at this location</s:String>
-  <s:String x:Key="MapOptionsLabel">Map options</s:String>
+  <s:String x:Key="MapOptionsLabel">Map settings</s:String>
+  <s:String x:Key="MapToolbarExpand">Expand toolbar</s:String>
+  <s:String x:Key="MapToolbarCollapse">Collapse toolbar</s:String>
+  <s:String x:Key="MapMenuFit">Fit pair</s:String>
+  <s:String x:Key="MapMenuCenter">My station</s:String>
+  <s:String x:Key="MapMenuMeasure">Measure</s:String>
+  <s:String x:Key="MapMenuClear">Clear selection</s:String>
+  <s:String x:Key="MapMenuShow">Show QSOs</s:String>
+  <s:String x:Key="MapMenuCollapse">Collapse</s:String>
   <s:String x:Key="MapStreetLayer">Street map (OSM)</s:String>
   <s:String x:Key="SidebarToggleLabel">Expand or collapse navigation</s:String>
   <s:String x:Key="Filters">Filters</s:String>

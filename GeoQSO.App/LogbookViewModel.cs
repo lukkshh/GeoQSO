@@ -259,6 +259,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
             DigitalReport = preferences.DigitalReport;
             Station.Load(preferences.Station);
             SidebarCollapsed = Desktop.SidebarCollapsed;
+            OnPropertyChanged(nameof(MapToolbarExpanded));
             MapOptions = preferences.Map;
             MapTileTemplate = MapOptions.CustomTileUrl;
             MapTileCredit = MapOptions.CustomAttribution;

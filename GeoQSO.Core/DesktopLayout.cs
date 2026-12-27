@@ -3,6 +3,7 @@ namespace GeoQSO.Core;
 public sealed record DesktopLayout
 {
     public bool SidebarCollapsed { get; init; }
+    public bool MapToolbarExpanded { get; init; }
     public DesktopBounds? Window { get; init; }
     public bool Maximized { get; init; }
     public double EditorShare { get; init; } = .43;
