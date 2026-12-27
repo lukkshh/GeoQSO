@@ -93,11 +93,11 @@
      <Setter Property="Cursor" Value="Hand"/>
      <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
      <Setter Property="AutomationProperties.Name" Value="{Binding Header, RelativeSource={RelativeSource Self}}"/>
-     <Setter Property="ToolTip" Value="{Binding Header, RelativeSource={RelativeSource Self}}"/>
      <Setter Property="Template">
       <Setter.Value>
        <ControlTemplate TargetType="TabItem">
-        <Border x:Name="NavSurface" Padding="8,8" Margin="0,1" Background="Transparent" CornerRadius="4">
+        <Border x:Name="NavSurface" Padding="8,8" Margin="0,1" Background="Transparent" CornerRadius="4"
+                ToolTip="{TemplateBinding Header}">
          <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
           <ui:SymbolIcon x:Name="NavIcon" Symbol="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontSize="17"
@@ -141,7 +141,8 @@
        
       </WrapPanel>
       <WrapPanel Margin="0,0,0,4">
-       <Button Cursor="Hand" x:Name="DashboardNewQso" Content="{DynamicResource NewQso}" Command="{Binding NewDashboardCommand}" Margin="0,0,6,0"/>
+       <Button Cursor="Hand" x:Name="DashboardNewQso" Content="{DynamicResource NewQso}" ToolTip="{DynamicResource NewQso}"
+               Command="{Binding NewDashboardCommand}" Margin="0,0,6,0"/>
        <Button Cursor="Hand" x:Name="CompactPaneToggle" Content="{DynamicResource WorldMap}" Click="ToggleCompactPane" Visibility="Collapsed"/>
       </WrapPanel>
      </StackPanel>
@@ -218,7 +219,7 @@
         </Style>
        </ui:Button.Style>
       </ui:Button>
-      <Button Cursor="Hand" Content="{DynamicResource NewQso}" Command="{Binding NewCommand}"/>
+      <Button Cursor="Hand" Content="{DynamicResource NewQso}" ToolTip="{DynamicResource NewQso}" Command="{Binding NewCommand}"/>
      </WrapPanel>
      <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel>
