@@ -40,6 +40,7 @@
 ## Desktop layout conventions
 
 - Keep the title bar focused on branding, navigation and window controls. Theme selection belongs in Settings.
+- Keep main-window caption and resize hit testing in WPF WindowChrome. Keep the native system menu and window styles enabled, and mark only interactive title bar controls as client input.
 - Keep confirmation dialogs compact and content-sized. The station country dropdown must preserve existing profile text and allow custom entries.
 - Keep the header and status visible. Provide independent scrolling for editor, settings, sidebar, dialogs and virtualized grids.
 - Fit restored window bounds to the current monitor work area. Keep profile layout preferences independent of SQLite contact records.

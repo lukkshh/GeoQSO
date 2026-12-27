@@ -5,13 +5,14 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Shell;
 using System.Windows.Threading;
 using GeoQSO.Core;
 using Wpf.Ui.Controls;
 
 namespace GeoQSO.App;
 
-public partial class MainWindow : FluentWindow
+public partial class MainWindow : Window
 {
     private readonly WorldMapView worldMap;
     private readonly LogbookViewModel viewModel;
@@ -27,7 +28,6 @@ public partial class MainWindow : FluentWindow
     public MainWindow(LogbookViewModel model)
     {
         InitializeComponent();
-        WindowChromeLabels.Attach(WindowTitleBar);
         foreach (var picker in new[] { DashboardFrom, DashboardTo, LogFrom, LogTo, WorldMapFrom, WorldMapTo })
             WindowChromeLabels.Attach(picker, () => model.StatusKey = "InvalidFilterDate");
         viewModel = model;
@@ -39,7 +39,14 @@ public partial class MainWindow : FluentWindow
         RestoreColumns(LogbookGrid);
         RestoreColumns(HistoryGrid);
         SourceInitialized += (_, _) => DesktopPlacement.Restore(this, model.Desktop);
-        SizeChanged += (_, _) => AdaptDashboard();
+        SizeChanged += (_, _) =>
+        {
+            UpdateMaximizedInset();
+            AdaptDashboard();
+        };
+        StateChanged += (_, _) => UpdateMaximizedInset();
+        LocationChanged += (_, _) => UpdateMaximizedInset();
+        DpiChanged += (_, _) => UpdateMaximizedInset();
         SharedEditor.SizeChanged += (_, args) =>
             EditorFields.Columns = args.NewSize.Width >= 675 ? 3 : args.NewSize.Width >= 390 ? 2 : 1;
         SettingsContent.SizeChanged += (_, args) =>
@@ -150,6 +157,34 @@ public partial class MainWindow : FluentWindow
         if (compactDashboard == narrow) return;
         compactDashboard = narrow;
         ApplyDashboardPane();
+    }
+
+    private void UpdateMaximizedInset()
+    {
+        // WindowChrome clips the native maximized frame to the work area. Keep content and
+        // the bottom of the caption aligned inside the clipped frame.
+        var inset = WindowState == WindowState.Maximized ? DesktopPlacement.MaximizedInset(this) : default;
+        WindowContent.Margin = inset;
+        WindowChrome.GetWindowChrome(this).CaptionHeight = 44 + inset.Top;
+    }
+
+    private void MinimizeWindow(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+
+    private void ToggleMaximized(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized)
+            SystemCommands.RestoreWindow(this);
+        else
+            SystemCommands.MaximizeWindow(this);
+    }
+
+    private void CloseWindow(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
+
+    private void ShowWindowMenu(object sender, RoutedEventArgs e)
+    {
+        var screen = WindowIcon.PointToScreen(new Point(0, WindowIcon.ActualHeight));
+        var dpi = VisualTreeHelper.GetDpi(WindowIcon);
+        SystemCommands.ShowSystemMenu(this, new Point(screen.X / dpi.DpiScaleX, screen.Y / dpi.DpiScaleY));
     }
 
     private void RememberSidebarFocus(object sender, MouseButtonEventArgs e) =>

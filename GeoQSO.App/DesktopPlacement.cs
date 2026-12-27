@@ -45,6 +45,20 @@ internal static class DesktopPlacement
         return false;
     }
 
+    public static Thickness MaximizedInset(Window window)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        if (!TryWorkArea(handle, out var work) || !GetWindowRect(handle, out var frame))
+            return default;
+
+        var scale = GetDpiForWindow(handle) / 96d;
+        return new Thickness(
+            Math.Max(0, work.Left - frame.Left) / scale,
+            Math.Max(0, work.Top - frame.Top) / scale,
+            Math.Max(0, frame.Right - work.Left - work.Width) / scale,
+            Math.Max(0, frame.Bottom - work.Top - work.Height) / scale);
+    }
+
     public static DesktopBounds? Read(System.Windows.Window window)
     {
         var placement = NewPlacement();
