@@ -13,7 +13,7 @@
   <s:String x:Key="Band">დიაპაზონი</s:String>
   <s:String x:Key="QslSent">QSL გაგზავნილია</s:String>
   <s:String x:Key="QslReceived">QSL მიღებულია</s:String>
-  <s:String x:Key="Confirm">ნამდვილად გსურთ არჩეული კავშირის წაშლა?</s:String>
+  <s:String x:Key="Confirm">გსურთ არჩეული კავშირის წაშლა?</s:String>
   <s:String x:Key="Duplicate">ამ სახმობი ნიშნით, დაწყების დროით (UTC), სიხშირითა და რეჟიმით კავშირი უკვე არსებობს.</s:String>
   <s:String x:Key="Error">მოქმედება ვერ შესრულდა. იხილეთ GeoQSO-ს სისტემური ჟურნალი.</s:String>
   <s:String x:Key="Invalid">შეამოწმეთ სახმობი ნიშანი, დიაპაზონი, რეჟიმი და რიცხვითი მნიშვნელობები.</s:String>
@@ -189,14 +189,16 @@
   <s:String x:Key="DialogDeleteTitle">კავშირის წაშლა</s:String>
   <s:String x:Key="DialogDeleteAction">წაშლა</s:String>
   <s:String x:Key="DialogDiscardTitle">შეუნახავი ცვლილებები</s:String>
-  <s:String x:Key="DialogDiscardAction">შენახვის გარეშე გაგრძელება</s:String>
+  <s:String x:Key="DialogDiscardAction">შენახვის გარეშე</s:String>
+  <s:String x:Key="DialogSetUpStation">სადგურის დაყენება</s:String>
+  <s:String x:Key="DialogLater">მოგვიანებით</s:String>
   <s:String x:Key="DialogErrorTitle">GeoQSO-ს შეცდომა</s:String>
   <s:String x:Key="LanguageSaveFailed">ენა ამ სესიისთვის შეიცვალა, მაგრამ პარამეტრი ვერ შევინახეთ.</s:String>
   <s:String x:Key="OpenCalendar">კალენდრის გახსნა</s:String>
   <s:String x:Key="SelectDate">აირჩიეთ თარიღი</s:String>
   <s:String x:Key="InvalidFilterDate">მიუთითეთ სწორი თარიღი.</s:String>
   <s:String x:Key="SaveAndExit">შენახვა და დახურვა</s:String>
-  <s:String x:Key="ExitWithoutSaving">შენახვის გარეშე დახურვა</s:String>
+  <s:String x:Key="ExitWithoutSaving">შენახვის გარეშე</s:String>
   <s:String x:Key="UnsavedQso">შეუნახავი კავშირი</s:String>
-  <s:String x:Key="UnsavedQsoExit">მიმდინარე კავშირი არ არის შენახული. გსურთ პროგრამის დახურვა შენახვის გარეშე?</s:String>
+  <s:String x:Key="UnsavedQsoExit">მიმდინარე კავშირი ჯერ არ არის შენახული. გსურთ მისი შენახვა პროგრამის დახურვამდე?</s:String>
 </ResourceDictionary>

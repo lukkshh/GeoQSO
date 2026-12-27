@@ -2,7 +2,9 @@
 bin/
 obj/
 artifacts/
+/screenshots/
 TestResults/
+*.tmp
 *.trx
 *.coverage
 *.coveragexml
@@ -33,5 +35,11 @@ geoqso-*.log
 .env.*
 !.env.example
 
-# Local project planning
+# Local development planning and notes
+/AGENTS.md
 /PLAN.md
+/TASKS.md
+/NOTES.md
+/DEV-NOTES.md
+/internal-notes/
+*.local.md

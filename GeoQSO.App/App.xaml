@@ -3,8 +3,9 @@
  <Application.Resources>
   <ResourceDictionary>
    <ResourceDictionary.MergedDictionaries>
-    <ui:ThemesDictionary Theme="Dark"/>
+    <ui:ThemesDictionary Theme="Light"/>
     <ui:ControlsDictionary/>
+    <ResourceDictionary Source="Themes/Light.xaml"/>
     <ResourceDictionary Source="Themes/Controls.xaml"/><ResourceDictionary Source="Strings.ka-GE.xaml"/>
    </ResourceDictionary.MergedDictionaries>
   </ResourceDictionary>

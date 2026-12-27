@@ -190,6 +190,8 @@
   <s:String x:Key="DialogDeleteAction">Delete</s:String>
   <s:String x:Key="DialogDiscardTitle">Unsaved changes</s:String>
   <s:String x:Key="DialogDiscardAction">Discard</s:String>
+  <s:String x:Key="DialogSetUpStation">Set Up Station</s:String>
+  <s:String x:Key="DialogLater">Later</s:String>
   <s:String x:Key="DialogErrorTitle">GeoQSO error</s:String>
   <s:String x:Key="LanguageSaveFailed">The language changed for this session. The preference could not be saved.</s:String>
   <s:String x:Key="OpenCalendar">Open calendar</s:String>
@@ -198,5 +200,5 @@
   <s:String x:Key="SaveAndExit">Save and Exit</s:String>
   <s:String x:Key="ExitWithoutSaving">Exit Without Saving</s:String>
   <s:String x:Key="UnsavedQso">Unsaved QSO</s:String>
-  <s:String x:Key="UnsavedQsoExit">The current QSO has not been saved. Do you want to exit without saving?</s:String>
+  <s:String x:Key="UnsavedQsoExit">The current QSO hasn’t been saved. Save it before exiting?</s:String>
 </ResourceDictionary>

@@ -1,12 +1,10 @@
 ﻿using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Wpf.Ui.Controls;
-using Button = System.Windows.Controls.Button;
-using TextBlock = System.Windows.Controls.TextBlock;
 
 namespace GeoQSO.App;
 
@@ -50,62 +48,34 @@ internal static class LocalizedDialog
         }
     }
 
-    internal static FluentWindow Create(DialogKind kind, Window? owner)
+    private static Window Create(DialogKind kind, Window? owner)
     {
-        var (titleKey, messageKey, acceptKey, dismissKey, destructive) = kind switch
+        (string titleKey, string messageKey, string acceptKey, string? dismissKey) = kind switch
         {
-            DialogKind.Delete => ("DialogDeleteTitle", "Confirm", "DialogDeleteAction", "Cancel", true),
-            DialogKind.Discard => ("DialogDiscardTitle", "Discard", "DialogDiscardAction", "Cancel", true),
-            DialogKind.StationSetup => ("MyStation", "StationSetup", "Yes", "No", false),
-            _ => ("DialogErrorTitle", "StartupError", "Okay", "", false)
+            DialogKind.Delete => ("DialogDeleteTitle", "Confirm", "DialogDeleteAction", "Cancel"),
+            DialogKind.Discard => ("DialogDiscardTitle", "Discard", "DialogDiscardAction", "Cancel"),
+            DialogKind.StationSetup => ("MyStation", "StationSetup", "DialogSetUpStation", "DialogLater"),
+            _ => ("DialogErrorTitle", "StartupError", "Okay", null)
         };
-        var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
         var accept = MakeButton(acceptKey);
-        accept.IsDefault = !destructive;
-        accept.IsCancel = dismissKey.Length == 0;
-        buttons.Children.Add(accept);
-        var initial = accept;
-        if (dismissKey.Length > 0)
-        {
-            var dismiss = MakeButton(dismissKey);
-            dismiss.IsCancel = true;
-            dismiss.IsDefault = destructive;
-            dismiss.Margin = new Thickness(8, 0, 0, 0);
-            buttons.Children.Add(dismiss);
-            initial = dismiss;
-        }
-        if (destructive)
-        {
-            accept.FontWeight = FontWeights.SemiBold;
-            accept.SetResourceReference(Control.BorderBrushProperty, "PrimaryTextBrush");
-        }
-        var dialog = CreateShell(titleKey, messageKey, owner, buttons, initial);
+        var dismiss = dismissKey is null ? accept : MakeButton(dismissKey);
+        Button[] actions = dismiss == accept ? [accept] : [dismiss, accept];
+        var dialog = CreateShell(titleKey, messageKey, owner, dismiss, actions);
         accept.Click += (_, _) => dialog.DialogResult = true;
-        if (initial != accept) initial.Click += (_, _) => dialog.DialogResult = false;
+        if (dismiss != accept) dismiss.Click += (_, _) => dialog.DialogResult = false;
         return dialog;
     }
 
     private static ExitChoice CreateAndShowExit(Window? owner)
     {
-        var actions = new StackPanel();
         var save = MakeButton("SaveAndExit");
         save.Name = "ExitSaveButton";
-        save.FontWeight = FontWeights.SemiBold;
-        save.SetResourceReference(Control.BackgroundProperty, "PrimaryActionBrush");
-        save.SetResourceReference(Control.ForegroundProperty, "AccentForegroundBrush");
         var discard = MakeButton("ExitWithoutSaving");
         discard.Name = "ExitDiscardButton";
         var cancel = MakeButton("Cancel");
         cancel.Name = "ExitCancelButton";
-        cancel.IsCancel = cancel.IsDefault = true;
-        foreach (var button in new[] { save, discard, cancel })
-        {
-            button.Margin = new Thickness(0, 4, 0, 0);
-            button.HorizontalAlignment = HorizontalAlignment.Stretch;
-            button.HorizontalContentAlignment = HorizontalAlignment.Center;
-            actions.Children.Add(button);
-        }
-        var dialog = CreateShell("UnsavedQso", "UnsavedQsoExit", owner, actions, cancel);
+
+        var dialog = CreateShell("UnsavedQso", "UnsavedQsoExit", owner, cancel, cancel, discard, save);
         var choice = ExitChoice.Cancel;
         save.Click += (_, _) => { choice = ExitChoice.Save; dialog.DialogResult = true; };
         discard.Click += (_, _) => { choice = ExitChoice.Discard; dialog.DialogResult = true; };
@@ -116,22 +86,30 @@ internal static class LocalizedDialog
     private static Button MakeButton(string key) => new()
     {
         Content = Localization.Text(key), Cursor = Cursors.Hand,
-        MinWidth = 80, MinHeight = 32, Padding = new Thickness(10, 4, 10, 4),
-        ContentTemplate = (DataTemplate)Application.Current.FindResource("DialogButtonText")
+        MinHeight = 32, Padding = new Thickness(12, 4, 12, 4),
+        HorizontalContentAlignment = HorizontalAlignment.Center
     };
 
-    private static FluentWindow CreateShell(string titleKey, string messageKey, Window? owner, Panel buttons, Button initial)
+    private static Window CreateShell(string titleKey, string messageKey, Window? owner, Button initial, params Button[] actions)
     {
         var available = DesktopPlacement.DialogCapacity(owner);
-        var maxWidth = Math.Min(420, available.Width);
         var layout = new DockPanel();
-        var dialog = new FluentWindow
+        var surface = new Border
         {
-            Title = Localization.Text(titleKey),
-            Owner = owner, MinWidth = Math.Min(264, maxWidth), MinHeight = 0, MaxWidth = maxWidth,
-            MaxHeight = available.Height, SizeToContent = SizeToContent.WidthAndHeight,
+            BorderThickness = new Thickness(1), Padding = new Thickness(16, 8, 16, 14),
+            Child = layout
+        };
+        surface.SetResourceReference(Border.BackgroundProperty, "WindowBackgroundBrush");
+        surface.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+        var dialog = new Window
+        {
+            Title = Localization.Text(titleKey), Owner = owner,
+            // The shared Window style imposes shell-sized minimums.
+            MinWidth = 0, MinHeight = 0,
+            MaxWidth = Math.Min(480, available.Width), MaxHeight = available.Height,
+            SizeToContent = SizeToContent.WidthAndHeight,
             ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false,
-            ExtendsContentIntoTitleBar = true, Content = layout,
+            WindowStyle = WindowStyle.None, AllowsTransparency = false, Content = surface,
             WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
             FontFamily = new FontFamily("Segoe UI, Sylfaen"),
             Language = XmlLanguage.GetLanguage(Localization.Culture.IetfLanguageTag),
@@ -139,27 +117,61 @@ internal static class LocalizedDialog
         };
         dialog.SetResourceReference(Control.BackgroundProperty, "WindowBackgroundBrush");
         dialog.SetResourceReference(Control.ForegroundProperty, "PrimaryTextBrush");
-        layout.SetResourceReference(Panel.BackgroundProperty, "WindowBackgroundBrush");
+        layout.Resources[typeof(Button)] = Application.Current.FindResource("DialogActionButton");
         KeyboardNavigation.SetTabNavigation(layout, KeyboardNavigationMode.Cycle);
-        var title = new TitleBar { Title = dialog.Title, ShowMaximize = false, ShowMinimize = false };
-        WindowChromeLabels.Attach(title);
-        DockPanel.SetDock(title, Dock.Top);
-        layout.Children.Add(title);
 
-        buttons.Margin = new Thickness(16, 0, 16, 12);
-        DockPanel.SetDock(buttons, Dock.Bottom);
-        layout.Children.Add(buttons);
-        var message = new TextBlock
+        var header = new Grid();
+        header.ColumnDefinitions.Add(new ColumnDefinition());
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var title = new TextBlock
         {
-            Text = Localization.Text(messageKey), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(16, 10, 16, 12)
+            Text = dialog.Title, FontSize = 16, FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 12, 0)
         };
-        message.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
-        layout.Children.Add(new System.Windows.Controls.ScrollViewer
+        title.MouseLeftButtonDown += (_, args) =>
         {
+            if (args.LeftButton == MouseButtonState.Pressed) dialog.DragMove();
+        };
+        header.Children.Add(title);
+        var close = new Button
+        {
+            Content = "×", FontSize = 18, Width = 28, Height = 28, Padding = new Thickness(0),
+            Focusable = false, ToolTip = Localization.Text("Close"), VerticalAlignment = VerticalAlignment.Top
+        };
+        AutomationProperties.SetName(close, Localization.Text("Close"));
+        AutomationProperties.SetAutomationId(close, "TitleBarCloseButton");
+        close.Click += (_, _) => dialog.DialogResult = false;
+        Grid.SetColumn(close, 1);
+        header.Children.Add(close);
+        DockPanel.SetDock(header, Dock.Top);
+        layout.Children.Add(header);
+
+        var body = new ScrollViewer
+        {
+            Margin = new Thickness(0, 8, 0, 12),
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Content = message
-        });
+            Content = new TextBlock { Text = Localization.Text(messageKey), TextWrapping = TextWrapping.Wrap }
+        };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (var button in actions)
+        {
+            if (buttons.Children.Count != 0) button.Margin = new Thickness(8, 0, 0, 0);
+            buttons.Children.Add(button);
+        }
+        var footer = new ScrollViewer
+        {
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Focusable = false, Content = buttons
+        };
+        DockPanel.SetDock(footer, Dock.Bottom);
+        layout.Children.Add(footer);
+        layout.Children.Add(body);
+
+        initial.IsCancel = initial.IsDefault = true;
         dialog.Loaded += (_, _) => initial.Focus();
         dialog.ContentRendered += (_, _) => DesktopPlacement.CenterDialog(dialog, owner);
         return dialog;

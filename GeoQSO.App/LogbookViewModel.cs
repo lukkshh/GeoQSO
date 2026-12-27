@@ -55,7 +55,7 @@ public partial class LogbookViewModel(LogDatabase database, PreferencesStore sto
     public string StationCallsign => preferences.Station.Callsign;
     public bool NeedsStationLocation => preferences.Station.Location is null;
     public bool ShowStationSetup => !preferences.StationSetupSeen;
-    [ObservableProperty] private string theme = "Dark";
+    [ObservableProperty] private string theme = LoggingPreferences.DefaultTheme;
     private Task preferenceWrite = Task.CompletedTask;
     public bool ThemeChangeAllowed => !Busy;
 

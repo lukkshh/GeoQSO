@@ -59,9 +59,9 @@ public sealed class LocalizationTests
         var strings = Read(Path.Combine(AppContext.BaseDirectory, "LocalizationFiles"), "ka-GE");
         Assert.Equal("შეუნახავი კავშირი", strings["UnsavedQso"]);
         Assert.Equal("შენახვა და დახურვა", strings["SaveAndExit"]);
-        Assert.Equal("შენახვის გარეშე დახურვა", strings["ExitWithoutSaving"]);
+        Assert.Equal("შენახვის გარეშე", strings["ExitWithoutSaving"]);
         Assert.Equal("გაუქმება", strings["Cancel"]);
-        Assert.Equal("მიმდინარე კავშირი არ არის შენახული. გსურთ პროგრამის დახურვა შენახვის გარეშე?",
+        Assert.Equal("მიმდინარე კავშირი ჯერ არ არის შენახული. გსურთ მისი შენახვა პროგრამის დახურვამდე?",
             strings["UnsavedQsoExit"]);
         Assert.DoesNotContain(strings.Values, value => value.Contains("უგულებელყოფა", StringComparison.Ordinal));
     }

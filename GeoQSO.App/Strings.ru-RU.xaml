@@ -59,7 +59,7 @@
   <s:String x:Key="LockTimestamp">Заблокируйте, чтобы вернуть автоматическое или исходное время.</s:String>
   <s:String x:Key="TimestampInvalid">Введите время UTC в формате YYYY-MM-DD HH:mm:ss. Окончание не может быть раньше начала.</s:String>
   <s:String x:Key="ReportInvalid">Рапорт может содержать не более 12 символов.</s:String>
-  <s:String x:Key="Discard">Отменить несохранённые изменения?</s:String>
+  <s:String x:Key="Discard">Продолжить без сохранения изменений?</s:String>
   <s:String x:Key="Cancel">Отмена</s:String>
   <s:String x:Key="Yes">Да</s:String>
   <s:String x:Key="No">Нет</s:String>
@@ -189,7 +189,9 @@
   <s:String x:Key="DialogDeleteTitle">Удаление QSO</s:String>
   <s:String x:Key="DialogDeleteAction">Удалить</s:String>
   <s:String x:Key="DialogDiscardTitle">Несохранённые изменения</s:String>
-  <s:String x:Key="DialogDiscardAction">Отбросить</s:String>
+  <s:String x:Key="DialogDiscardAction">Не сохранять</s:String>
+  <s:String x:Key="DialogSetUpStation">Настроить станцию</s:String>
+  <s:String x:Key="DialogLater">Позже</s:String>
   <s:String x:Key="DialogErrorTitle">Ошибка GeoQSO</s:String>
   <s:String x:Key="LanguageSaveFailed">Язык изменён для текущего сеанса. Сохранить настройку не удалось.</s:String>
   <s:String x:Key="OpenCalendar">Открыть календарь</s:String>
@@ -198,5 +200,5 @@
   <s:String x:Key="SaveAndExit">Сохранить и выйти</s:String>
   <s:String x:Key="ExitWithoutSaving">Выйти без сохранения</s:String>
   <s:String x:Key="UnsavedQso">Несохранённая радиосвязь</s:String>
-  <s:String x:Key="UnsavedQsoExit">Текущая радиосвязь не сохранена. Выйти из программы без сохранения?</s:String>
+  <s:String x:Key="UnsavedQsoExit">Текущая радиосвязь ещё не сохранена. Сохранить её перед выходом?</s:String>
 </ResourceDictionary>

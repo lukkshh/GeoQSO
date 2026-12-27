@@ -9,7 +9,8 @@ public sealed record LoggingPreferences
     public string DirectoryProvider { get; init; } = "Offline";
     public string DirectoryUsername { get; init; } = "";
     public string ProtectedDirectorySecret { get; init; } = "";
-    public string Theme { get; init; } = "Dark";
+    public const string DefaultTheme = "Light";
+    public string Theme { get; init; } = DefaultTheme;
     public string Language { get; init; } = "ka-GE";
     public bool QuickLogging { get; init; }
     public bool ShowLocalTime { get; init; }

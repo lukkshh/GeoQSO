@@ -401,7 +401,8 @@
    <TabItem Header="{DynamicResource Settings}" Tag="Settings24">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
      <StackPanel x:Name="SettingsContent" Margin="12" MaxWidth="940">
-      <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" Text="{DynamicResource Settings}" FontSize="24" Margin="0,0,0,12"/>
+      <TextBlock Foreground="{DynamicResource PrimaryTextBrush}" Text="{DynamicResource Settings}" FontSize="24"/>
+      <TextBlock Foreground="{DynamicResource SecondaryTextBrush}" Text="{x:Static local:App.DisplayVersion}" Margin="0,0,0,12"/>
       <Label Style="{StaticResource FieldLabel}" Foreground="{DynamicResource SecondaryTextBrush}" Content="{DynamicResource Language}" Target="{Binding ElementName=LanguageSelector}"/>
       <ComboBox Cursor="Hand" x:Name="LanguageSelector" IsEnabled="{Binding ThemeChangeAllowed}" SelectedValuePath="Tag" SelectedValue="{Binding SelectedLanguage}" Margin="0,0,0,10">
        <ComboBoxItem Tag="ka-GE" Content="ქართული"/><ComboBoxItem Tag="en-US" Content="English"/><ComboBoxItem Tag="ru-RU" Content="Русский"/>

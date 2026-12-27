@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using GeoQSO.Core;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
@@ -10,11 +11,12 @@ internal static class GeoTheme
     private static ResourceDictionary? palette;
     private static Window? window;
     private static bool watchingSystem;
-    private static string preference = "Dark";
+    private static string preference = LoggingPreferences.DefaultTheme;
     public static bool IsDark { get; private set; }
     public static event Action? Changed;
 
-    public static string Normalize(string? value) => value is "Light" or "System" ? value : "Dark";
+    public static string Normalize(string? value) => value is "Light" or "Dark" or "System"
+        ? value : LoggingPreferences.DefaultTheme;
 
     public static void Initialize(string value)
     {

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using GeoQSO.Core;
 using GeoQSO.Infrastructure;
@@ -9,6 +10,9 @@ namespace GeoQSO.App;
 
 public partial class App : Application
 {
+    public static string DisplayVersion { get; } = "GeoQSO " +
+        typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+
     private ServiceProvider? services;
 
     protected override async void OnStartup(StartupEventArgs e)
