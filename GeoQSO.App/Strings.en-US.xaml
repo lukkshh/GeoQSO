@@ -148,7 +148,7 @@
   <s:String x:Key="MapSync">Sync search</s:String>
   <s:String x:Key="MapRetry">Retry map</s:String>
   <s:String x:Key="MapLoading">Opening map…</s:String>
-  <s:String x:Key="MapRuntimeUnavailable">Map unavailable. Check the Microsoft Edge WebView2 Runtime, then retry.</s:String>
+  <s:String x:Key="MapRuntimeUnavailable">Map unavailable. Install the Microsoft Edge WebView2 Evergreen Runtime, then retry.</s:String>
   <s:String x:Key="MapTilesUnavailable">Map tiles are unavailable. Coastlines and station markers remain visible.</s:String>
   <s:String x:Key="MapMeasureDistance">Measure Distance</s:String>
   <s:String x:Key="MapMeasureStationRequired">Configure your station location to measure distance.</s:String>

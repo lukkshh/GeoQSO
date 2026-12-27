@@ -148,7 +148,7 @@
   <s:String x:Key="MapSync">Синхронизация с поиском</s:String>
   <s:String x:Key="MapRetry">Повторить загрузку</s:String>
   <s:String x:Key="MapLoading">Открытие карты…</s:String>
-  <s:String x:Key="MapRuntimeUnavailable">Карта недоступна. Проверьте Microsoft Edge WebView2 Runtime и повторите попытку.</s:String>
+  <s:String x:Key="MapRuntimeUnavailable">Чтобы открыть карту, установите Microsoft Edge WebView2 Evergreen Runtime и повторите попытку.</s:String>
   <s:String x:Key="MapTilesUnavailable">Тайлы недоступны. Контуры побережий и маркеры станций остаются на карте.</s:String>
   <s:String x:Key="MapMeasureDistance">Измерение расстояния</s:String>
   <s:String x:Key="MapMeasureStationRequired">Укажите местоположение своей станции, чтобы измерить расстояние.</s:String>

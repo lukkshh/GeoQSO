@@ -148,7 +148,7 @@
   <s:String x:Key="MapSync">ძებნასთან სინქრონიზაცია</s:String>
   <s:String x:Key="MapRetry">ხელახლა ცდა</s:String>
   <s:String x:Key="MapLoading">რუკა იტვირთება…</s:String>
-  <s:String x:Key="MapRuntimeUnavailable">რუკა მიუწვდომელია. შეამოწმეთ Microsoft Edge WebView2 Runtime და სცადეთ ხელახლა.</s:String>
+  <s:String x:Key="MapRuntimeUnavailable">რუკის გამოსაყენებლად დააინსტალირეთ Microsoft Edge WebView2 Evergreen Runtime და სცადეთ ხელახლა.</s:String>
   <s:String x:Key="MapTilesUnavailable">რუკის ტაილები მიუწვდომელია. სანაპირო კონტურები და სადგურების ნიშნულები კვლავ ჩანს.</s:String>
   <s:String x:Key="MapMeasureDistance">მანძილის გაზომვა</s:String>
   <s:String x:Key="MapMeasureStationRequired">მანძილის გასაზომად მიუთითეთ თქვენი სადგურის მდებარეობა.</s:String>
