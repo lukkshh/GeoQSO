@@ -176,14 +176,14 @@
   <s:String x:Key="ReportedCoordinates">მითითებული კოორდინატები</s:String>
   <s:String x:Key="MapSameLocation">კავშირები ამ მდებარეობაზე</s:String>
   <s:String x:Key="MapOptionsLabel">რუკის პარამეტრები</s:String>
-  <s:String x:Key="MapToolbarExpand">ხელსაწყოთა ზოლის გაშლა</s:String>
-  <s:String x:Key="MapToolbarCollapse">ხელსაწყოთა ზოლის შეკეცვა</s:String>
+  <s:String x:Key="MapToolbarExpand">გაშლა</s:String>
+  <s:String x:Key="MapToolbarCollapse">დაკეცვა</s:String>
   <s:String x:Key="MapMenuFit">ორივე</s:String>
   <s:String x:Key="MapMenuCenter">ჩემი სადგური</s:String>
   <s:String x:Key="MapMenuMeasure">გაზომვა</s:String>
   <s:String x:Key="MapMenuClear">მოხსნა</s:String>
   <s:String x:Key="MapMenuShow">კავშირები</s:String>
-  <s:String x:Key="MapMenuCollapse">შეკეცვა</s:String>
+  <s:String x:Key="MapMenuCollapse">დაკეცვა</s:String>
   <s:String x:Key="MapStreetLayer">ქუჩების რუკა (OSM)</s:String>
   <s:String x:Key="SidebarToggleLabel">ნავიგაციის გაშლა ან შეკუმშვა</s:String>
   <s:String x:Key="Filters">ფილტრები</s:String>
