@@ -200,13 +200,18 @@ function updateMarker(layer, data, kind, historical) {
     if (layer.isPopupOpen()) refreshPopup();
     return layer;
 }
+function addOutlinedPath(coordinates, dashArray) {
+    const stroke = { dashArray, lineCap:"round", interactive:false };
+    return L.layerGroup([
+        L.polyline(coordinates, { ...stroke, color:"#181818", weight:5.5 }),
+        L.polyline(coordinates, { ...stroke, color:"#fff", weight:2.5 })
+    ]).addTo(map);
+}
 function updatePath(layer, marker, coordinates, dashArray) {
     if (layer) layer.remove();
     if (!options.showLines || picking || !marker || !coordinates || coordinates.length < 2) return null;
     const shift = Math.round((markerReference()-coordinates[0].longitude)/360)*360;
-    return L.polyline(coordinates.map(p=>[point(p)[0],p.longitude+shift]),{
-        color: dark?"#f3f3f3":"#343434", weight:2.5, opacity:.85, dashArray, interactive:false
-    }).addTo(map);
+    return addOutlinedPath(coordinates.map(p=>[point(p)[0],p.longitude+shift]), dashArray);
 }
 function reportFeatures() {
     post({kind:"features",count:(own?1:0)|(live?2:0)|(selected?4:0)|(liveLine||selectedLine?8:0)});
@@ -280,11 +285,7 @@ function refreshMeasurement(state) {
         const shift = Math.round((pin[1] - path.at(-1).longitude) / 360) * 360;
         const copies = shift === 0 ? [0] : [0, shift];
         const coordinates = copies.map(offset => path.map(p => [point(p)[0], p.longitude + offset]));
-        const stroke = { dashArray:"8 8", lineCap:"round", interactive:false };
-        measurementLine = L.layerGroup([
-            L.polyline(coordinates, { ...stroke, color:"#181818", weight:5.5 }),
-            L.polyline(coordinates, { ...stroke, color:"#fff", weight:2.5 })
-        ]).addTo(map);
+        measurementLine = addOutlinedPath(coordinates, "8 8");
     }
 }
 map.on("popupopen", event => { activePopup = event.popup; refreshPopup(false); });
