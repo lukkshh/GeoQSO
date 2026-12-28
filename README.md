@@ -31,10 +31,10 @@ Georgian (default), English, and Russian.
 
 ## Compatibility
 
-| Operating System | Architecture | Status |
-| --- | --- | --- |
-| Windows 11 | x64 | Verified launch and map rendering |
-| Windows 10 | x64 | Pending external verification |
+| Operating System | Architecture | Status                  |
+| ---------------- | ------------ | ----------------------- |
+| Windows 11       | x64          | ✅ Tested & Working     |
+| Windows 10       | x64          | ⏳ Pending verification |
 
 ## System requirements
 
