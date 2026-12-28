@@ -274,15 +274,17 @@ function refreshMeasurement(state) {
         });
     }
 
-    if (measurementLine) measurementLine.remove();
+    measurementLine?.remove();
     measurementLine = null;
     if (path.length > 1) {
         const shift = Math.round((pin[1] - path.at(-1).longitude) / 360) * 360;
         const copies = shift === 0 ? [0] : [0, shift];
         const coordinates = copies.map(offset => path.map(p => [point(p)[0], p.longitude + offset]));
-        measurementLine = L.polyline(coordinates, {
-            color:dark?"#f3f3f3":"#343434", weight:2, opacity:.7, dashArray:"4 5", interactive:false
-        }).addTo(map);
+        const stroke = { dashArray:"8 8", lineCap:"round", interactive:false };
+        measurementLine = L.layerGroup([
+            L.polyline(coordinates, { ...stroke, color:"#181818", weight:5.5 }),
+            L.polyline(coordinates, { ...stroke, color:"#fff", weight:2.5 })
+        ]).addTo(map);
     }
 }
 map.on("popupopen", event => { activePopup = event.popup; refreshPopup(false); });

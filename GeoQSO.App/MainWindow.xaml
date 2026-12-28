@@ -43,22 +43,59 @@
   <Style x:Key="CaptionButton" TargetType="ui:TitleBarButton" BasedOn="{StaticResource {x:Type ui:TitleBarButton}}">
    <Setter Property="IsHitTestVisible" Value="True"/>
    <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
-   <Setter Property="ButtonsForeground" Value="{DynamicResource PrimaryTextBrush}"/>
+   <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
    <Setter Property="Background" Value="Transparent"/>
    <Setter Property="Command" Value="{x:Null}"/>
-   <Setter Property="MouseOverBackground" Value="{DynamicResource HoverBrush}"/>
-   <Style.Triggers>
-    <Trigger Property="IsMouseOver" Value="True">
-     <Setter Property="Background" Value="{Binding MouseOverBackground, RelativeSource={RelativeSource Self}}"/>
-    </Trigger>
-    <MultiTrigger>
-     <MultiTrigger.Conditions>
-      <Condition Property="IsMouseOver" Value="True"/>
-      <Condition Property="ButtonType" Value="Close"/>
-     </MultiTrigger.Conditions>
-     <Setter Property="RenderButtonsForeground" Value="White"/>
-    </MultiTrigger>
-   </Style.Triggers>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ui:TitleBarButton">
+      <Border x:Name="CaptionSurface" Background="{TemplateBinding Background}">
+       <Path x:Name="CaptionIcon" Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+           Stroke="{TemplateBinding Foreground}" StrokeThickness="1" Data="M1,6 H11"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="ButtonType" Value="Maximize">
+        <Setter TargetName="CaptionIcon" Property="Data" Value="M1,1 H11 V11 H1 Z"/>
+       </Trigger>
+       <Trigger Property="ButtonType" Value="Restore">
+        <Setter TargetName="CaptionIcon" Property="Data" Value="M1,4 H8 V11 H1 Z M4,4 V1 H11 V8 H8"/>
+       </Trigger>
+       <Trigger Property="ButtonType" Value="Close">
+        <Setter TargetName="CaptionIcon" Property="Data" Value="M1,1 L11,11 M11,1 L1,11"/>
+       </Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter TargetName="CaptionSurface" Property="Background" Value="{DynamicResource HoverBrush}"/>
+       </Trigger>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="CaptionSurface" Property="Background" Value="{DynamicResource HoverBrush}"/>
+       </Trigger>
+       <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="CaptionSurface" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+       </Trigger>
+       <MultiTrigger>
+        <MultiTrigger.Conditions>
+         <Condition Property="ButtonType" Value="Close"/>
+         <Condition Property="IsMouseOver" Value="True"/>
+        </MultiTrigger.Conditions>
+        <Setter TargetName="CaptionSurface" Property="Background" Value="#C42B1C"/>
+        <Setter TargetName="CaptionIcon" Property="Stroke" Value="White"/>
+       </MultiTrigger>
+       <MultiTrigger>
+        <MultiTrigger.Conditions>
+         <Condition Property="ButtonType" Value="Close"/>
+         <Condition Property="IsPressed" Value="True"/>
+        </MultiTrigger.Conditions>
+        <Setter TargetName="CaptionSurface" Property="Background" Value="#A52216"/>
+        <Setter TargetName="CaptionIcon" Property="Stroke" Value="White"/>
+       </MultiTrigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="CaptionSurface" Property="Background" Value="Transparent"/>
+        <Setter TargetName="CaptionIcon" Property="Stroke" Value="{DynamicResource DisabledBrush}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
   </Style>
  </Window.Resources>
  <Window.InputBindings>
@@ -95,7 +132,6 @@
      </ui:TitleBarButton.Style>
     </ui:TitleBarButton>
     <ui:TitleBarButton Style="{StaticResource CaptionButton}" ButtonType="Close" Click="CloseWindow"
-        MouseOverBackground="{DynamicResource PaletteRedBrush}" MouseOverButtonsForeground="White"
         AutomationProperties.AutomationId="TitleBarCloseButton" AutomationProperties.Name="{DynamicResource Close}" ToolTip="{DynamicResource Close}"/>
    </StackPanel>
    <ui:Button Cursor="Hand" x:Name="SidebarToggle" Command="{Binding ToggleSidebarCommand}" HorizontalAlignment="Left"
