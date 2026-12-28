@@ -78,4 +78,45 @@ public sealed class MapMeasurementTests
         Assert.True(measurement.Active);
         Assert.True(measurement.Move(destination, measurement.Epoch));
     }
+
+    [Fact]
+    public void ElevationSelectsOnlyTheLatestPointWithoutAStationOrDistance()
+    {
+        var measurement = new MapMeasurement();
+        Assert.True(measurement.StartElevation());
+        Assert.True(measurement.Active);
+        Assert.True(measurement.IsElevation);
+        Assert.Null(measurement.Origin);
+        Assert.False(measurement.Start(new GeoPoint(41, 44)));
+        Assert.False(measurement.Move(new GeoPoint(41, 45), measurement.Epoch));
+        Assert.False(measurement.SelectElevationPoint(new GeoPoint(91, 44), measurement.Epoch));
+        Assert.True(measurement.SelectElevationPoint(new GeoPoint(41, 45), measurement.Epoch));
+        var latest = new GeoPoint(40, 43);
+        Assert.True(measurement.SelectElevationPoint(latest, measurement.Epoch));
+        Assert.Equal(latest, measurement.ElevationPoint);
+        Assert.Null(measurement.Result);
+    }
+
+    [Fact]
+    public void SwitchingModesOrStoppingInvalidatesPendingMapEvents()
+    {
+        var measurement = new MapMeasurement();
+        var destination = new GeoPoint(41, 45);
+        Assert.True(measurement.Start(new GeoPoint(41, 44)));
+        var distanceEpoch = measurement.Epoch;
+        Assert.False(measurement.StartElevation());
+        Assert.True(measurement.Stop());
+        Assert.True(measurement.StartElevation());
+        var elevationEpoch = measurement.Epoch;
+        Assert.False(measurement.SelectElevationPoint(destination, distanceEpoch));
+        Assert.False(measurement.Stop(distanceEpoch));
+        Assert.True(measurement.SelectElevationPoint(destination, elevationEpoch));
+        Assert.True(measurement.Stop(elevationEpoch));
+        Assert.Null(measurement.ElevationPoint);
+        Assert.False(measurement.IsElevation);
+        Assert.False(measurement.SelectElevationPoint(destination, elevationEpoch));
+        Assert.True(measurement.Start(new GeoPoint(41, 44)));
+        Assert.False(measurement.Move(destination, elevationEpoch));
+        Assert.False(measurement.SelectElevationPoint(destination, measurement.Epoch));
+    }
 }

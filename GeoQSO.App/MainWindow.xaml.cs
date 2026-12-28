@@ -86,7 +86,7 @@ public partial class MainWindow : Window
             {
                 args.Handled = true;
                 if (model.IsMeasuring) model.StopMeasuring();
-                else model.ClearMapSelectionCommand.Execute(null);
+                else model.ClearMapSelection();
                 return;
             }
             if (args.Key != Key.F || Keyboard.Modifiers != ModifierKeys.Control || !model.FindCommand.CanExecute(null))

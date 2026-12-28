@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using GeoQSO.Core;
 using GeoQSO.Infrastructure;
@@ -21,6 +22,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
         "WorldMap", "MyStation", "Country", "OperatorName", "Qth", "Dxcc", "CqZone", "ItuZone",
         "Grid", "Transceiver", "Antenna", "MapCoordinates", "LocationSource", "MapAccuracy",
         "PathDistance", "MilesSymbol", "KilometersSymbol", "BearingShort", "Frequency", "Edit",
+        "MapElevation", "MapElevationLoading", "MapElevationUnavailable", "MetersSymbol",
         "StationLocation", "MapPickHelp", "Unknown", "CountryApproximation", "GridLocator",
         "OnlineDirectory", "Manual", "Unspecified", "EntityLevel", "GridCell", "ReportedCoordinates",
         "Previous", "Next", "MapSameLocation", "Close", "Direction0", "Direction1", "Direction2", "Direction3", "Direction4", "Direction5", "Direction6", "Direction7"
@@ -42,6 +44,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
     private bool stateDirty = true;
     private bool selectionDirty = true;
     private bool measurementDirty = true;
+    private Cursor? measurementCursor;
     private bool visible;
     private int revision;
     private int version;
@@ -220,8 +223,14 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
                 }
                 break;
             case "link":
-                var url = message.Link == "osm" ? "https://www.openstreetmap.org/copyright" :
-                    "https://www.naturalearthdata.com/about/terms-of-use/";
+                var url = message.Link switch
+                {
+                    "osm" => "https://www.openstreetmap.org/copyright",
+                    "naturalEarth" => "https://www.naturalearthdata.com/about/terms-of-use/",
+                    "elevation" => "https://www.opentopodata.org/datasets/mapzen/",
+                    _ => null
+                };
+                if (url is null) break;
                 try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
                 catch (Exception error) { Log.Warning(error, "Could not open map attribution"); }
                 break;
@@ -230,6 +239,11 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
 
     private void ModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(LogbookViewModel.IsMeasuringElevation))
+        {
+            ShowStatus();
+            return;
+        }
         if (e.PropertyName == nameof(LogbookViewModel.MapGrayline))
         {
             SendGrayline();
@@ -360,10 +374,16 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
     private void RenderMeasurement()
     {
         measurementDirty = false;
+        Browser.Cursor = model.IsMeasuring
+            ? measurementCursor ??= new Cursor(Path.Combine(AppContext.BaseDirectory, "Map", "measure-crosshair.cur"))
+            : null;
+        Browser.ForceCursor = model.IsMeasuring;
         Send(new
         {
             kind = "measurement", active = model.IsMeasuring,
-            measurementEpoch = model.MeasurementEpoch, result = model.MeasurementResult
+            measurementEpoch = model.MeasurementEpoch, result = model.MeasurementResult,
+            elevationPoint = model.ElevationPoint, elevationMeters = model.MeasuredElevationMeters,
+            elevationLoading = model.ElevationLoading
         });
     }
 
@@ -424,7 +444,8 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
     private void ShowStatus()
     {
         MapStatus.Text = Localization.Text(failed ? "MapRuntimeUnavailable" : !ready ? "MapLoading" :
-            tilesUnavailable ? "MapTilesUnavailable" : model.NoMapStation ? "MapStationMissing" : "MapReady");
+            tilesUnavailable ? "MapTilesUnavailable" :
+            model.NoMapStation && !model.IsMeasuringElevation ? "MapStationMissing" : "MapReady");
         var present = new List<string> { Localization.Text(renderedDark ? "Dark" : "Light") };
         if ((mapFeatures & 1) != 0) present.Add(Localization.Text("MyStation"));
         if ((mapFeatures & 2) != 0) present.Add(Localization.Text("MapCurrent"));
@@ -473,9 +494,11 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
         update.Stop();
         history?.Cancel();
         model.PropertyChanged -= ModelChanged;
+        model.StopMeasuring();
         model.MapConfigurationChanged -= ConfigurationChanged;
         GeoTheme.Changed -= ConfigurationChanged;
         Localization.Changed -= LanguageChanged;
         Browser.Dispose();
+        measurementCursor?.Dispose();
     }
 }

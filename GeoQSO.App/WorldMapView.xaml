@@ -221,20 +221,21 @@
         <Border Style="{StaticResource LastMapMenuGroup}" Tag="Left">
          <WrapPanel Style="{StaticResource MapMenuItems}">
           <ToggleButton x:Name="MeasureDistanceButton" Style="{StaticResource ToolbarToggle}" Command="{Binding MeasureDistanceCommand}"
-              IsChecked="{Binding IsMeasuring, Mode=OneWay}" ToolTip="{DynamicResource MapMeasureDistance}"
+              IsChecked="{Binding IsMeasuringDistance, Mode=OneWay}" ToolTip="{DynamicResource MapMeasureDistance}"
               AutomationProperties.Name="{DynamicResource MapMeasureDistance}">
            <StackPanel Style="{StaticResource ToolbarRow}">
             <Path Style="{StaticResource MapIcon}" Data="M2,11 L11,2 L14,5 L5,14 Z M5,8 L7,10 M7,6 L8,7 M9,4 L11,6"/>
             <TextBlock Style="{StaticResource ToolbarLabel}" Text="{DynamicResource MapMenuMeasure}"/>
            </StackPanel>
           </ToggleButton>
-          <Button Style="{StaticResource ToolbarButton}" ToolTip="{DynamicResource MapClearSelection}"
-              AutomationProperties.Name="{DynamicResource MapClearSelection}" Command="{Binding ClearMapSelectionCommand}">
+          <ToggleButton x:Name="MeasureElevationButton" Style="{StaticResource ToolbarToggle}" Command="{Binding MeasureElevationCommand}"
+              IsChecked="{Binding IsMeasuringElevation, Mode=OneWay}" ToolTip="{DynamicResource MapMeasureElevation}"
+              AutomationProperties.Name="{DynamicResource MapMeasureElevation}">
            <StackPanel Style="{StaticResource ToolbarRow}">
-            <Path Style="{StaticResource MapIcon}" Data="M3,3 L13,13 M13,3 L3,13"/>
-            <TextBlock Style="{StaticResource ToolbarLabel}" Text="{DynamicResource MapMenuClear}"/>
+            <Path Style="{StaticResource MapIcon}" Data="M1,13 L7,3 L10,8 L12,5 L15,13 Z M5,6.5 L7,8 L8.5,5.5"/>
+            <TextBlock Style="{StaticResource ToolbarLabel}" Text="{DynamicResource MapMenuElevation}"/>
            </StackPanel>
-          </Button>
+          </ToggleButton>
          </WrapPanel>
         </Border>
        </StackPanel>
@@ -378,8 +379,22 @@
       <TextBlock x:Name="MapStatus" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,8,0"/>
       <TextBlock x:Name="MappedCount" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,8,0"/>
       <Button Cursor="Hand" x:Name="MapRetry" Content="{DynamicResource MapRetry}" Click="Retry" Visibility="Collapsed" Margin="0,0,8,0"/>
-      <Button Cursor="Hand" Content="{DynamicResource MyStation}" Command="{Binding OpenStationSettingsCommand}"
-          Visibility="{Binding NoMapStation, Converter={StaticResource VisibleWhenTrue}}"/>
+      <Button Cursor="Hand" Content="{DynamicResource MyStation}" Command="{Binding OpenStationSettingsCommand}">
+       <Button.Style>
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+         <Setter Property="Visibility" Value="Collapsed"/>
+         <Style.Triggers>
+          <MultiDataTrigger>
+           <MultiDataTrigger.Conditions>
+            <Condition Binding="{Binding NoMapStation}" Value="True"/>
+            <Condition Binding="{Binding IsMeasuringElevation}" Value="False"/>
+           </MultiDataTrigger.Conditions>
+           <Setter Property="Visibility" Value="Visible"/>
+          </MultiDataTrigger>
+         </Style.Triggers>
+        </Style>
+       </Button.Style>
+      </Button>
      </WrapPanel>
     </Border>
    </Grid>

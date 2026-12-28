@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net.Http;
 using System.Reflection;
 using System.Windows;
 using GeoQSO.Core;
@@ -36,6 +37,9 @@ public partial class App : Application
                 .AddSingleton(TimeProvider.System)
                 .AddSingleton<ICallsignLookup, CtyLookup>()
                 .AddSingleton<DirectoryLookup>()
+                .AddSingleton<IElevationService>(provider => new OpenTopoDataElevationService(
+                    new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { MaxResponseContentBufferSize = 65536 },
+                    provider.GetRequiredService<TimeProvider>()))
                 .AddSingleton(new LogDatabase(Path.Combine(path, "logbook.db")))
                 .AddSingleton<ContactSearch>()
                 .AddSingleton<LogbookViewModel>().AddSingleton<MainWindow>().BuildServiceProvider();

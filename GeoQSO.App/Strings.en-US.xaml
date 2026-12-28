@@ -97,6 +97,10 @@
   <s:String x:Key="Unavailable">Unavailable</s:String>
   <s:String x:Key="MilesSymbol">mi</s:String>
   <s:String x:Key="KilometersSymbol">km</s:String>
+  <s:String x:Key="MetersSymbol">m</s:String>
+  <s:String x:Key="MapElevation">Elevation AMSL</s:String>
+  <s:String x:Key="MapElevationLoading">Loading elevation…</s:String>
+  <s:String x:Key="MapElevationUnavailable">Elevation unavailable</s:String>
   <s:String x:Key="Direction0">N</s:String>
   <s:String x:Key="Direction1">NE</s:String>
   <s:String x:Key="Direction2">E</s:String>
@@ -129,7 +133,6 @@
   <s:String x:Key="MapCenter">Center on station</s:String>
   <s:String x:Key="MapFitVisible">Show QSOs</s:String>
   <s:String x:Key="MapFullScreen">Full map</s:String>
-  <s:String x:Key="MapClearSelection">Clear selection</s:String>
   <s:String x:Key="MapLayer">Map layer</s:String>
   <s:String x:Key="MapAutoLayer">Automatic layer</s:String>
   <s:String x:Key="MapOutline">Coastline outline</s:String>
@@ -148,6 +151,7 @@
   <s:String x:Key="MapRuntimeUnavailable">Map unavailable. Install the Microsoft Edge WebView2 Evergreen Runtime, then retry.</s:String>
   <s:String x:Key="MapTilesUnavailable">Map tiles are unavailable. Coastlines and station markers remain visible.</s:String>
   <s:String x:Key="MapMeasureDistance">Measure Distance</s:String>
+  <s:String x:Key="MapMeasureElevation">Measure Elevation</s:String>
   <s:String x:Key="MapGrayline">Grayline</s:String>
   <s:String x:Key="MapGraylineTooltip">Toggle daylight, civil twilight, and night shading</s:String>
   <s:String x:Key="MapMeasureStationRequired">Configure your station location to measure distance.</s:String>
@@ -180,8 +184,8 @@
   <s:String x:Key="MapToolbarCollapse">Collapse toolbar</s:String>
   <s:String x:Key="MapMenuFit">Fit pair</s:String>
   <s:String x:Key="MapMenuCenter">My station</s:String>
-  <s:String x:Key="MapMenuMeasure">Measure</s:String>
-  <s:String x:Key="MapMenuClear">Clear selection</s:String>
+  <s:String x:Key="MapMenuMeasure">Distance</s:String>
+  <s:String x:Key="MapMenuElevation">Elevation</s:String>
   <s:String x:Key="MapMenuShow">Show QSOs</s:String>
   <s:String x:Key="MapMenuCollapse">Collapse</s:String>
   <s:String x:Key="MapStreetLayer">Street map (OSM)</s:String>

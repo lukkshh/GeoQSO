@@ -97,6 +97,10 @@
   <s:String x:Key="Unavailable">Нет данных</s:String>
   <s:String x:Key="MilesSymbol">ми</s:String>
   <s:String x:Key="KilometersSymbol">км</s:String>
+  <s:String x:Key="MetersSymbol">м</s:String>
+  <s:String x:Key="MapElevation">Высота над уровнем моря</s:String>
+  <s:String x:Key="MapElevationLoading">Загрузка высоты…</s:String>
+  <s:String x:Key="MapElevationUnavailable">Высота недоступна</s:String>
   <s:String x:Key="Direction0">С</s:String>
   <s:String x:Key="Direction1">СВ</s:String>
   <s:String x:Key="Direction2">В</s:String>
@@ -129,7 +133,6 @@
   <s:String x:Key="MapCenter">К своей станции</s:String>
   <s:String x:Key="MapFitVisible">Показать все связи</s:String>
   <s:String x:Key="MapFullScreen">Полная карта</s:String>
-  <s:String x:Key="MapClearSelection">Снять выделение</s:String>
   <s:String x:Key="MapLayer">Слой карты</s:String>
   <s:String x:Key="MapAutoLayer">Автоматический слой</s:String>
   <s:String x:Key="MapOutline">Контуры берегов</s:String>
@@ -148,6 +151,7 @@
   <s:String x:Key="MapRuntimeUnavailable">Чтобы открыть карту, установите Microsoft Edge WebView2 Evergreen Runtime и повторите попытку.</s:String>
   <s:String x:Key="MapTilesUnavailable">Тайлы недоступны. Контуры побережий и маркеры станций остаются на карте.</s:String>
   <s:String x:Key="MapMeasureDistance">Измерение расстояния</s:String>
+  <s:String x:Key="MapMeasureElevation">Измерение высоты</s:String>
   <s:String x:Key="MapGrayline">Полоса сумерек</s:String>
   <s:String x:Key="MapGraylineTooltip">Показать или скрыть области дня, гражданских сумерек и ночи</s:String>
   <s:String x:Key="MapMeasureStationRequired">Укажите местоположение своей станции, чтобы измерить расстояние.</s:String>
@@ -180,8 +184,8 @@
   <s:String x:Key="MapToolbarCollapse">Свернуть панель</s:String>
   <s:String x:Key="MapMenuFit">Обе станции</s:String>
   <s:String x:Key="MapMenuCenter">Моя станция</s:String>
-  <s:String x:Key="MapMenuMeasure">Измерить</s:String>
-  <s:String x:Key="MapMenuClear">Снять выделение</s:String>
+  <s:String x:Key="MapMenuMeasure">Расстояние</s:String>
+  <s:String x:Key="MapMenuElevation">Высота</s:String>
   <s:String x:Key="MapMenuShow">Связи</s:String>
   <s:String x:Key="MapMenuCollapse">Свернуть</s:String>
   <s:String x:Key="MapStreetLayer">Карта улиц (OSM)</s:String>

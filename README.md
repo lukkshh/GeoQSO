@@ -5,8 +5,8 @@
 <h1 align="center">GeoQSO</h1>
 
 <p align="center">
-  <a href="GeoQSO.App/GeoQSO.App.csproj"><img src="https://img.shields.io/badge/version-1.1.2-blue" alt="Application version 1.1.2"></a>
-  <a href="GeoQSO.Tests"><img src="https://img.shields.io/badge/tests-107_passing-brightgreen" alt="107 automated tests passing"></a>
+  <a href="GeoQSO.App/GeoQSO.App.csproj"><img src="https://img.shields.io/badge/version-1.2.0-blue" alt="Application version 1.2.0"></a>
+  <a href="GeoQSO.Tests"><img src="https://img.shields.io/badge/tests-121_passing-brightgreen" alt="121 automated tests passing"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
   <a href="https://dotnet.microsoft.com/download/dotnet/10.0"><img src="https://img.shields.io/badge/.NET-10_LTS-512BD4" alt=".NET 10 LTS"></a>
   <a href="#compatibility"><img src="https://img.shields.io/badge/platform-Windows-0078D4" alt="Windows platform"></a>
@@ -23,6 +23,7 @@ GeoQSO is completely free, open source, and ad-free. It requires no registration
 - Search contact history and filter the logbook by callsign, country, band, mode, or date.
 - Look up DXCC entities and approximate locations offline. Configure your station location to calculate distance and bearing.
 - Explore saved contacts on a world map with clustered markers, great-circle paths, and an offline coastline layer.
+- Use the Distance tool on the Dashboard or World Map to measure from your configured station. Use the separate Elevation tool to see estimated terrain elevation in meters above mean sea level at any point, with or without a station profile. Press Escape or click the active tool again to exit.
 - Choose a light, dark, or system theme.
 
 ## Languages
@@ -42,6 +43,8 @@ Georgian (default), English, and Russian.
 - [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) for the interactive map.
 
 Logging and offline callsign lookup work without internet access. Online map tiles require an internet connection.
+
+Distance measurements work offline. The Elevation tool sends only the selected point’s coordinates to [Open Topo Data](https://www.opentopodata.org/#public-api) and caches successful lookups for the current session. The elevation source is the [Mapzen terrain dataset](https://www.opentopodata.org/datasets/mapzen/).
 
 ## Installation
 
@@ -66,7 +69,7 @@ dotnet run --project .\GeoQSO.App\GeoQSO.App.csproj -c Release --no-build
 
 Open a GitHub issue to report a bug or propose a change. Include your GeoQSO version, Windows version, and steps to reproduce bugs. Pull requests are welcome. Run `dotnet test` before submitting code changes.
 
-The latest verified run for version 1.1.2 passed 102 .NET tests and 5 solar tests.
+The latest verified run for version 1.2.0 passed 116 .NET tests and 5 solar tests.
 
 ## Acknowledgements
 

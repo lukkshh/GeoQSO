@@ -88,7 +88,7 @@ public sealed record MapMessage(string Kind, long? Id = null, GeoPoint? Point = 
                     count.TryGetInt32(out var number) && number >= 0 && (kind != "features" || number <= 15) && (kind != "appearance" || number <= 1) ? new(kind, Count: number) : null;
             if (kind == "link")
                 return root.TryGetProperty("link", out var link) && link.ValueKind == JsonValueKind.String &&
-                    link.GetString() is "osm" or "naturalEarth" ? new(kind, Link: link.GetString()) : null;
+                    link.GetString() is "osm" or "naturalEarth" or "elevation" ? new(kind, Link: link.GetString()) : null;
             var measurementEpoch = ReadEpoch(root, "measurementEpoch");
             if (kind == "stopMeasurement")
                 return measurementEpoch.HasValue ? new(kind, MeasurementEpoch: measurementEpoch) : null;

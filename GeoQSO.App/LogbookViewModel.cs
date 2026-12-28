@@ -10,7 +10,7 @@ using Serilog;
 
 namespace GeoQSO.App;
 
-public partial class LogbookViewModel(LogDatabase database, PreferencesStore store, TimeProvider clock, ICallsignLookup resolver, DirectoryLookup directories, ContactSearch contactSearch) : ObservableObject
+public partial class LogbookViewModel(LogDatabase database, PreferencesStore store, TimeProvider clock, ICallsignLookup resolver, DirectoryLookup directories, ContactSearch contactSearch, IElevationService elevationService) : ObservableObject
 {
     private readonly ICallsignLookup lookup = resolver;
     private readonly DirectoryLookup directoryLookup = directories;

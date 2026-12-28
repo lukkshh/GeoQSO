@@ -17,6 +17,7 @@ let resizing = false, resizeFrame = 0, stableCenter = map.getCenter();
 let own, live, selected, picker, liveLine, selectedLine, activePopup;
 let selectedId = null, selectionEpoch = -1;
 let measuring = false, measurementEpoch = -1, measurementPin, measurementLine;
+let elevationPin, elevationPopup, elevationAttributed = false;
 let liveData, selectedData, ownData, paths = {}, generation = 0, queued = [], queuedFrame = 0;
 const markers = new Map();
 const locations = new Map();
@@ -29,6 +30,7 @@ const clustered = L.markerClusterGroup({
 let groups = clustered.addTo(map);
 const localAttribution = '<a href="#naturalEarth" data-link="naturalEarth">Natural Earth</a>';
 const osmAttribution = '&copy; <a href="#osm" data-link="osm">OpenStreetMap contributors</a>';
+const elevationAttribution = '<a href="#elevation" data-link="elevation">Open Topo Data / Mapzen</a>';
 const point = p => [Math.max(-85,Math.min(85,p.latitude)), p.longitude];
 const wrapPoint = p => ({ latitude:p.lat, longitude:((p.lng + 180) % 360 + 360) % 360 - 180 });
 const text = key => labels[key] || "";
@@ -84,11 +86,11 @@ function popupOptions() {
     const maxWidth = Math.max(90, Math.min(255, size.x - 48));
     return {autoPan:false,minWidth:Math.min(160,maxWidth),maxWidth,maxHeight:Math.max(32,Math.min(185,size.y-64))};
 }
-function positionPopup() {
-    const element = activePopup?.getElement();
+function positionMapPopup(popup) {
+    const element = popup?.getElement();
     if (!element) return;
     element.style.translate = "";
-    const size = map.getSize(), anchor = map.latLngToContainerPoint(activePopup.getLatLng());
+    const size = map.getSize(), anchor = map.latLngToContainerPoint(popup.getLatLng());
     if (anchor.x < 0 || anchor.x > size.x || anchor.y < 0 || anchor.y > size.y) return;
     const bounds = element.getBoundingClientRect(), view = map.getContainer().getBoundingClientRect();
     const dx = Math.min(view.right - 5 - bounds.right, Math.max(0, view.left + 5 - bounds.left));
@@ -110,7 +112,7 @@ function refreshPopup(updateContent = true) {
         close.title = text("Close");
         close.setAttribute("aria-label",text("Close"));
     }
-    positionPopup();
+    positionMapPopup(activePopup);
 }
 function applyLocalization(state) {
     labels = state.labels;
@@ -255,6 +257,7 @@ function refreshMeasurement(state) {
     measuring = state.active;
     measurementEpoch = state.measurementEpoch;
     document.body.classList.toggle("measuring", measuring);
+    refreshElevation(state);
     if (!state.result) {
         measurementPin?.remove();
         measurementLine?.remove();
@@ -271,10 +274,7 @@ function refreshMeasurement(state) {
     if (measurementPin) {
         measurementPin.setLatLng(pin).setTooltipContent(label);
     } else {
-        measurementPin = L.marker(pin, {
-            icon: L.divIcon({className:"measure-pin", iconSize:[12,12], iconAnchor:[6,6]}),
-            interactive:false, keyboard:false, zIndexOffset:1000
-        }).addTo(map).bindTooltip(label, {
+        measurementPin = addMeasurementPin(pin).bindTooltip(label, {
             permanent:true, direction:"top", offset:[0,-7], className:"measure-distance"
         });
     }
@@ -288,9 +288,54 @@ function refreshMeasurement(state) {
         measurementLine = addOutlinedPath(coordinates, "8 8");
     }
 }
-map.on("popupopen", event => { activePopup = event.popup; refreshPopup(false); });
+function addMeasurementPin(pin) {
+    return L.marker(pin, {
+        icon: L.divIcon({className:"measure-pin", iconSize:[12,12], iconAnchor:[6,6]}),
+        interactive:false, keyboard:false, zIndexOffset:1000
+    }).addTo(map);
+}
+function refreshElevation(state) {
+    const hasElevation = !!state.elevationPoint && Number.isFinite(state.elevationMeters);
+    if (hasElevation !== elevationAttributed) {
+        if (hasElevation) map.attributionControl.addAttribution(elevationAttribution);
+        else map.attributionControl.removeAttribution(elevationAttribution);
+        elevationAttributed = hasElevation;
+    }
+    if (!state.elevationPoint) {
+        elevationPopup?.remove();
+        elevationPin?.remove();
+        elevationPopup = elevationPin = null;
+        return;
+    }
+
+    const pin = near(state.elevationPoint, map.getCenter().lng);
+    const elevation = document.createElement("span");
+    elevation.textContent = hasElevation
+        ? text("MapElevation") + " · " + formatNumber(state.elevationMeters, 0) + " " + text("MetersSymbol")
+        : text(state.elevationLoading ? "MapElevationLoading" : "MapElevationUnavailable");
+    if (elevationPin) {
+        elevationPin.setLatLng(pin);
+        elevationPopup.setLatLng(pin).setContent(elevation);
+    } else {
+        elevationPin = addMeasurementPin(pin);
+        elevationPopup = L.popup({
+            className:"measure-elevation", closeButton:false, closeOnClick:false, closeOnEscapeKey:false,
+            autoPan:false, interactive:false, offset:[0,-7], minWidth:0, maxWidth:220
+        }).setLatLng(pin).setContent(elevation);
+        elevationPopup.addTo(map);
+    }
+    positionMapPopup(elevationPopup);
+}
+map.on("popupopen", event => {
+    if (event.popup === elevationPopup) return;
+    activePopup = event.popup;
+    refreshPopup(false);
+});
 map.on("popupclose", event => { if (activePopup === event.popup) activePopup = null; });
-map.on("moveend zoomend", positionPopup);
+map.on("moveend zoomend", () => {
+    positionMapPopup(activePopup);
+    positionMapPopup(elevationPopup);
+});
 document.addEventListener("keydown", event => {
     if (event.key !== "Escape" || event.altKey || event.ctrlKey || event.shiftKey || event.metaKey ||
         event.isComposing) return;

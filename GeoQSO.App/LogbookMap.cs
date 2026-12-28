@@ -12,6 +12,7 @@ public partial class LogbookViewModel
     [ObservableProperty] private MapPreferences mapOptions = new();
     private readonly QsoSelection selection = new();
     private readonly MapMeasurement measurement = new();
+    private CancellationTokenSource? elevationRequest;
     [ObservableProperty] private bool fullMap;
     [ObservableProperty] private bool pickingStation;
     [ObservableProperty] private string pickLatitude = "";
@@ -35,8 +36,13 @@ public partial class LogbookViewModel
     public Qso? Selected => selection.Contact;
     public int MapSelectionEpoch => selection.MapEpoch;
     public bool IsMeasuring => measurement.Active;
+    public bool IsMeasuringDistance => measurement.Origin.HasValue;
+    public bool IsMeasuringElevation => measurement.IsElevation;
     public int MeasurementEpoch => measurement.Epoch;
     public MeasuredDistance? MeasurementResult => measurement.Result;
+    public GeoPoint? ElevationPoint => measurement.ElevationPoint;
+    public double? MeasuredElevationMeters { get; private set; }
+    public bool ElevationLoading => elevationRequest is not null;
     public ContactFilter MapFilter => new(Search, Country, Band, Mode, From, To);
     public string MapLayer { get => MapOptions.Layer; set => ChangeMap(options => options with { Layer = value }); }
     public string MapContacts { get => MapOptions.Contacts; set => ChangeMap(options => options with { Contacts = value }); }
@@ -70,7 +76,11 @@ public partial class LogbookViewModel
     }
 
     partial void OnFullMapChanged(bool value) => OnPropertyChanged(nameof(SidebarWidth));
-    partial void OnPickingStationChanged(bool value) => MeasureDistanceCommand.NotifyCanExecuteChanged();
+    partial void OnPickingStationChanged(bool value)
+    {
+        MeasureDistanceCommand.NotifyCanExecuteChanged();
+        MeasureElevationCommand.NotifyCanExecuteChanged();
+    }
     partial void OnPickLatitudeChanged(string value) { if (!updatingPick) gridWasEdited = false; }
     partial void OnPickLongitudeChanged(string value) { if (!updatingPick) gridWasEdited = false; }
     partial void OnPickGridChanged(string value) { if (!updatingPick) gridWasEdited = true; }
@@ -142,8 +152,7 @@ public partial class LogbookViewModel
         }
     }
 
-    [RelayCommand]
-    private void ClearMapSelection() => SelectContact(null);
+    public void ClearMapSelection() => SelectContact(null);
 
     public void SelectContact(Qso? contact)
     {
@@ -178,37 +187,99 @@ public partial class LogbookViewModel
         Page = 4;
     }
 
-    private bool CanMeasureDistance() => !PickingStation;
+    private bool CanMeasureMap() => !PickingStation;
 
-    [RelayCommand(CanExecute = nameof(CanMeasureDistance))]
+    [RelayCommand(CanExecute = nameof(CanMeasureMap))]
     private void MeasureDistance()
     {
-        if (IsMeasuring)
+        if (IsMeasuringDistance)
         {
             StopMeasuring();
             return;
         }
-        if (!measurement.Start(MapStation.Location))
+        if (MapStation.Location is not { } station)
         {
             StatusKey = "MapMeasureStationRequired";
-            OnPropertyChanged(nameof(IsMeasuring));
+            OnPropertyChanged(nameof(IsMeasuringDistance));
             return;
         }
+        StopMeasuring();
+        measurement.Start(station);
+        BeginMapMeasurement();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanMeasureMap))]
+    private void MeasureElevation()
+    {
+        if (IsMeasuringElevation)
+        {
+            StopMeasuring();
+            return;
+        }
+        StopMeasuring();
+        measurement.StartElevation();
+        BeginMapMeasurement();
+    }
+
+    private void BeginMapMeasurement()
+    {
         if (StatusKey == "MapMeasureStationRequired") StatusKey = "";
         ClearMapSelection();
-        OnPropertyChanged(nameof(IsMeasuring));
-        OnPropertyChanged(nameof(MeasurementResult));
+        NotifyMeasurementMode();
     }
 
     public void SetMeasurementDestination(GeoPoint point, int epoch)
     {
-        if (measurement.Move(point, epoch)) OnPropertyChanged(nameof(MeasurementResult));
+        if (!IsMeasuringElevation)
+        {
+            if (measurement.Move(point, epoch)) OnPropertyChanged(nameof(MeasurementResult));
+            return;
+        }
+        if (!measurement.SelectElevationPoint(point, epoch)) return;
+        var previous = elevationRequest;
+        MeasuredElevationMeters = null;
+        var request = elevationRequest = new CancellationTokenSource();
+        previous?.Cancel();
+        OnPropertyChanged(nameof(MeasurementResult));
+        _ = LoadElevationAsync(point, request);
+    }
+
+    private async Task LoadElevationAsync(GeoPoint point, CancellationTokenSource request)
+    {
+        using (request)
+        {
+            double? meters;
+            try
+            {
+                meters = await elevationService.GetElevationAsync(point, request.Token);
+            }
+            catch (OperationCanceledException) when (request.IsCancellationRequested)
+            {
+                return;
+            }
+
+            // The map can accept another click in the same measurement session.
+            if (elevationRequest != request) return;
+            elevationRequest = null;
+            MeasuredElevationMeters = meters;
+            OnPropertyChanged(nameof(MeasurementResult));
+        }
     }
 
     public void StopMeasuring(int? epoch = null)
     {
         if (!measurement.Stop(epoch)) return;
-        OnPropertyChanged(nameof(IsMeasuring));
+        var request = elevationRequest;
+        elevationRequest = null;
+        request?.Cancel();
+        MeasuredElevationMeters = null;
+        NotifyMeasurementMode();
+    }
+
+    private void NotifyMeasurementMode()
+    {
+        OnPropertyChanged(nameof(IsMeasuringDistance));
+        OnPropertyChanged(nameof(IsMeasuringElevation));
         OnPropertyChanged(nameof(MeasurementResult));
     }
 

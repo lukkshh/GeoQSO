@@ -97,6 +97,10 @@
   <s:String x:Key="Unavailable">მიუწვდომელია</s:String>
   <s:String x:Key="MilesSymbol">მილი</s:String>
   <s:String x:Key="KilometersSymbol">კმ</s:String>
+  <s:String x:Key="MetersSymbol">მ</s:String>
+  <s:String x:Key="MapElevation">სიმაღლე ზღვის დონიდან</s:String>
+  <s:String x:Key="MapElevationLoading">სიმაღლე იტვირთება…</s:String>
+  <s:String x:Key="MapElevationUnavailable">სიმაღლე მიუწვდომელია</s:String>
   <s:String x:Key="Direction0">ჩრდ.</s:String>
   <s:String x:Key="Direction1">ჩრდ.-აღმ.</s:String>
   <s:String x:Key="Direction2">აღმ.</s:String>
@@ -129,7 +133,6 @@
   <s:String x:Key="MapCenter">ჩემი სადგური ცენტრში</s:String>
   <s:String x:Key="MapFitVisible">კავშირების ჩვენება</s:String>
   <s:String x:Key="MapFullScreen">სრული რუკა</s:String>
-  <s:String x:Key="MapClearSelection">მონიშვნის გაუქმება</s:String>
   <s:String x:Key="MapLayer">რუკის ფენა</s:String>
   <s:String x:Key="MapAutoLayer">ავტომატური ფენა</s:String>
   <s:String x:Key="MapOutline">კონტურები</s:String>
@@ -148,6 +151,7 @@
   <s:String x:Key="MapRuntimeUnavailable">რუკის გამოსაყენებლად დააინსტალირეთ Microsoft Edge WebView2 Evergreen Runtime და სცადეთ ხელახლა.</s:String>
   <s:String x:Key="MapTilesUnavailable">რუკის ტაილები მიუწვდომელია. სანაპირო კონტურები და სადგურების ნიშნულები კვლავ ჩანს.</s:String>
   <s:String x:Key="MapMeasureDistance">მანძილის გაზომვა</s:String>
+  <s:String x:Key="MapMeasureElevation">სიმაღლის გაზომვა</s:String>
   <s:String x:Key="MapGrayline">ბინდის ზოლი</s:String>
   <s:String x:Key="MapGraylineTooltip">დღის, სამოქალაქო ბინდისა და ღამის ჩვენება ან დამალვა</s:String>
   <s:String x:Key="MapMeasureStationRequired">მანძილის გასაზომად მიუთითეთ თქვენი სადგურის მდებარეობა.</s:String>
@@ -180,8 +184,8 @@
   <s:String x:Key="MapToolbarCollapse">დაკეცვა</s:String>
   <s:String x:Key="MapMenuFit">ორივე</s:String>
   <s:String x:Key="MapMenuCenter">ჩემი სადგური</s:String>
-  <s:String x:Key="MapMenuMeasure">გაზომვა</s:String>
-  <s:String x:Key="MapMenuClear">მოხსნა</s:String>
+  <s:String x:Key="MapMenuMeasure">მანძილი</s:String>
+  <s:String x:Key="MapMenuElevation">სიმაღლე</s:String>
   <s:String x:Key="MapMenuShow">კავშირები</s:String>
   <s:String x:Key="MapMenuCollapse">დაკეცვა</s:String>
   <s:String x:Key="MapStreetLayer">ქუჩების რუკა (OSM)</s:String>
