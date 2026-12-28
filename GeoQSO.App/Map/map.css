@@ -28,3 +28,5 @@ body.dark{color-scheme:dark;--water:#222;--land:#393939;--shore:#747474;--surfac
 .measure-pin::before{content:"";position:absolute;inset:0;background:var(--surface);border:2px solid var(--line);transform:rotate(45deg)}
 .measure-pin::after{content:"";position:absolute;inset:4px;background:var(--line);transform:rotate(45deg)}
 .measure-distance{padding:3px 6px;font-size:12px;font-weight:600}
+.leaflet-grayline-pane{z-index:250;pointer-events:none}
+.leaflet-grayline-pane canvas{position:absolute}

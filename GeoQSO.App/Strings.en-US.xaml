@@ -148,6 +148,8 @@
   <s:String x:Key="MapRuntimeUnavailable">Map unavailable. Install the Microsoft Edge WebView2 Evergreen Runtime, then retry.</s:String>
   <s:String x:Key="MapTilesUnavailable">Map tiles are unavailable. Coastlines and station markers remain visible.</s:String>
   <s:String x:Key="MapMeasureDistance">Measure Distance</s:String>
+  <s:String x:Key="MapGrayline">Grayline</s:String>
+  <s:String x:Key="MapGraylineTooltip">Toggle daylight, civil twilight, and night shading</s:String>
   <s:String x:Key="MapMeasureStationRequired">Configure your station location to measure distance.</s:String>
   <s:String x:Key="MapStationMissing">Set your station location to show both ends of the contact.</s:String>
   <s:String x:Key="MapReady">Map ready</s:String>

@@ -148,6 +148,8 @@
   <s:String x:Key="MapRuntimeUnavailable">რუკის გამოსაყენებლად დააინსტალირეთ Microsoft Edge WebView2 Evergreen Runtime და სცადეთ ხელახლა.</s:String>
   <s:String x:Key="MapTilesUnavailable">რუკის ტაილები მიუწვდომელია. სანაპირო კონტურები და სადგურების ნიშნულები კვლავ ჩანს.</s:String>
   <s:String x:Key="MapMeasureDistance">მანძილის გაზომვა</s:String>
+  <s:String x:Key="MapGrayline">ბინდის ზოლი</s:String>
+  <s:String x:Key="MapGraylineTooltip">დღის, სამოქალაქო ბინდისა და ღამის ჩვენება ან დამალვა</s:String>
   <s:String x:Key="MapMeasureStationRequired">მანძილის გასაზომად მიუთითეთ თქვენი სადგურის მდებარეობა.</s:String>
   <s:String x:Key="MapStationMissing">ორივე სადგურის სანახავად მიუთითეთ თქვენი სადგურის მდებარეობა.</s:String>
   <s:String x:Key="MapReady">რუკა მზადაა</s:String>

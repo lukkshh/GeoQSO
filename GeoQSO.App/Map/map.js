@@ -8,6 +8,9 @@ map.attributionControl.setPrefix(false);
 const coastlinePane = map.createPane("coastlinePane");
 coastlinePane.style.zIndex = "190";
 coastlinePane.style.pointerEvents = "none";
+map.createPane("graylinePane");
+const grayline = new Grayline();
+window.addEventListener("pagehide", () => grayline.remove());
 let options = {}, labels = {}, language = "ka-GE", dark = false, picking = false;
 let tiles, land, tileLayerKey = "", tileErrorCount = 0, previousViewport = "", firstViewport = true;
 let resizing = false, resizeFrame = 0, stableCenter = map.getCenter();
@@ -423,9 +426,14 @@ window.addEventListener("resize",resizeMap);
 bridge.addEventListener("message", ({data:m})=>{
     switch(m.kind){
     case "localization": applyLocalization(m); break;
+    case "grayline":
+        if (m.enabled) grayline.addTo(map);
+        else grayline.remove();
+        break;
     case "configuration":
         options=m.options; dark=m.dark;
         document.body.classList.toggle("dark",dark);
+        if (map.hasLayer(grayline)) grayline.draw();
         if(land) land.eachLayer(layer=>layer.setStyle(styleLand()));
         applyTiles(); setCluster(options.cluster);
         if(firstViewport && options.center){

@@ -8,6 +8,7 @@ public sealed record MapPreferences
     public string Layer { get; init; } = "Auto";
     public bool AutoCenter { get; init; } = true;
     public bool ShowLines { get; init; } = true;
+    public bool Grayline { get; init; }
     public bool Cluster { get; init; } = true;
     public bool SyncSearch { get; init; } = true;
     public string Contacts { get; init; } = "Filtered";

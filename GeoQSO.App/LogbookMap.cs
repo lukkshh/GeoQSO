@@ -42,6 +42,17 @@ public partial class LogbookViewModel
     public string MapContacts { get => MapOptions.Contacts; set => ChangeMap(options => options with { Contacts = value }); }
     public bool MapAutoCenter { get => MapOptions.AutoCenter; set => ChangeMap(options => options with { AutoCenter = value }); }
     public bool MapShowLines { get => MapOptions.ShowLines; set => ChangeMap(options => options with { ShowLines = value }); }
+    public bool MapGrayline
+    {
+        get => MapOptions.Grayline;
+        set
+        {
+            if (value == MapGrayline) return;
+            MapOptions = MapOptions with { Grayline = value };
+            preferences = preferences with { Map = WithMapViewport(MapOptions) };
+            _ = GuardAsync(() => PersistPreferencesAsync(preferences));
+        }
+    }
     public bool MapCluster { get => MapOptions.Cluster; set => ChangeMap(options => options with { Cluster = value }); }
     public bool MapSyncSearch { get => MapOptions.SyncSearch; set => ChangeMap(options => options with { SyncSearch = value }); }
     public event Action? FocusMapSearch;
@@ -53,6 +64,7 @@ public partial class LogbookViewModel
         OnPropertyChanged(nameof(MapContacts));
         OnPropertyChanged(nameof(MapAutoCenter));
         OnPropertyChanged(nameof(MapShowLines));
+        OnPropertyChanged(nameof(MapGrayline));
         OnPropertyChanged(nameof(MapCluster));
         OnPropertyChanged(nameof(MapSyncSearch));
     }

@@ -77,6 +77,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
         visible = value;
         if (value && IsLoaded && !ready) await InitializeBrowserAsync();
         if (!value) SaveViewport();
+        SendGrayline();
         if (ready && value)
         {
             await Dispatcher.Yield(DispatcherPriority.Loaded);
@@ -229,6 +230,11 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
 
     private void ModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(LogbookViewModel.MapGrayline))
+        {
+            SendGrayline();
+            return;
+        }
         if (e.PropertyName == nameof(LogbookViewModel.MeasurementResult))
         {
             measurementDirty = true;
@@ -257,6 +263,12 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
             stateDirty = true;
         else if (e.PropertyName is not (nameof(LogbookViewModel.Rows) or nameof(LogbookViewModel.Recent))) return;
         Schedule();
+    }
+
+    private void SendGrayline()
+    {
+        if (ready && !disposed)
+            Send(new { kind = "grayline", enabled = visible && model.MapGrayline });
     }
 
     private void ConfigurationChanged()
@@ -294,6 +306,7 @@ public partial class WorldMapView : System.Windows.Controls.UserControl, IDispos
         if (configurationDirty)
         {
             configurationDirty = false;
+            SendGrayline();
             Send(new
             {
                 kind = "configuration", dark = model.MapIsDark, options = new

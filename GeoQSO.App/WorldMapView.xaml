@@ -224,6 +224,14 @@
            <TextBlock Style="{StaticResource ToolbarLabel}" Text="{DynamicResource MapMenuClear}"/>
           </StackPanel>
          </Button>
+         <ToggleButton x:Name="GraylineButton" Style="{StaticResource ToolbarToggle}"
+             IsChecked="{Binding MapGrayline, Mode=TwoWay}" ToolTip="{DynamicResource MapGraylineTooltip}"
+             AutomationProperties.Name="{DynamicResource MapGrayline}">
+          <StackPanel Orientation="Horizontal">
+           <Path Style="{StaticResource MapIcon}" Data="M8,4.5 A3.5,3.5 0 1 1 8,11.5 A3.5,3.5 0 1 1 8,4.5 M8,1 V2.5 M8,13.5 V15 M1,8 H2.5 M13.5,8 H15 M3,3 L4,4 M12,12 L13,13 M3,13 L4,12 M12,4 L13,3"/>
+           <TextBlock Style="{StaticResource ToolbarLabel}" Text="{DynamicResource MapGrayline}"/>
+          </StackPanel>
+         </ToggleButton>
         </WrapPanel>
        </Border>
       </StackPanel>
