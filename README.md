@@ -4,7 +4,18 @@
 
 <h1 align="center">GeoQSO</h1>
 
+<p align="center">
+  <a href="GeoQSO.App/GeoQSO.App.csproj"><img src="https://img.shields.io/badge/version-1.1.2-blue" alt="Application version 1.1.2"></a>
+  <a href="GeoQSO.Tests"><img src="https://img.shields.io/badge/tests-107_passing-brightgreen" alt="107 automated tests passing"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
+  <a href="https://dotnet.microsoft.com/download/dotnet/10.0"><img src="https://img.shields.io/badge/.NET-10_LTS-512BD4" alt=".NET 10 LTS"></a>
+  <a href="#compatibility"><img src="https://img.shields.io/badge/platform-Windows-0078D4" alt="Windows platform"></a>
+  <a href="#contributing"><img src="https://img.shields.io/badge/pull_requests-welcome-brightgreen" alt="Pull requests welcome"></a>
+</p>
+
 GeoQSO is a Windows amateur radio logbook with offline callsign lookup and an interactive world map.
+
+GeoQSO is completely free, open source, and ad-free. It requires no registration or activation.
 
 ## Features
 
@@ -18,9 +29,15 @@ GeoQSO is a Windows amateur radio logbook with offline callsign lookup and an in
 
 Georgian (default), English, and Russian.
 
+## Compatibility
+
+| Operating System | Architecture | Status |
+| --- | --- | --- |
+| Windows 11 | x64 | Verified launch and map rendering |
+| Windows 10 | x64 | Pending external verification |
+
 ## System requirements
 
-- Windows 10 version 2004 (build 19041) or later, or Windows 11.
 - [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) for framework-dependent builds. The self-contained package below includes it.
 - [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) for the interactive map.
 
@@ -48,6 +65,8 @@ dotnet run --project .\GeoQSO.App\GeoQSO.App.csproj -c Release --no-build
 ## Contributing
 
 Open a GitHub issue to report a bug or propose a change. Include your GeoQSO version, Windows version, and steps to reproduce bugs. Pull requests are welcome. Run `dotnet test` before submitting code changes.
+
+The latest verified run for version 1.1.2 passed 102 .NET tests and 5 solar tests.
 
 ## Acknowledgements
 
